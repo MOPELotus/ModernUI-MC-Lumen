@@ -47,6 +47,7 @@
     "MixinNeoVulkanShutdownGate",
     "MixinReforgedScreenshot",
     "MixinRenderSystem",
+    "MixinPolydiumRendererBootstrap",
     "MixinSPIRVCodeGenerator",
     "MixinScreen",
     "MixinScrollPanel",

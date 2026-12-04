@@ -1084,18 +1084,18 @@ public abstract class UIManager implements LifecycleOwner {
                 ));
             } else if (surface.getImage() instanceof @RawPtr VulkanImage layer) {
                 if (ModernUIMod.isVulkanBackend()) {
-                    if (mLayerTexture_Vulkan == null || !VulkanModIntegration.sameImage(mLayerTexture_Vulkan, layer)) {
+                    if (mLayerTexture_Vulkan == null || !VulkanIntegration.sameImage(mLayerTexture_Vulkan, layer)) {
                         if (mLayerTexture_Vulkan != null) {
-                            mLayerTextureView_Vulkan.close();
-                            VulkanModIntegration.releaseWrappedTexture(mLayerTexture_Vulkan);
+                            VulkanIntegration.closeLayerView(mLayerTextureView_Vulkan);
+                            VulkanIntegration.releaseWrappedTexture(mLayerTexture_Vulkan);
                             mLayerTexture_Vulkan = null;
                         }
-                        mLayerTexture_Vulkan = VulkanModIntegration.wrapTextureImageFromArc3D(layer);
+                        mLayerTexture_Vulkan = VulkanIntegration.wrapTextureImageFromArc3D(layer);
                         mLayerTextureView_Vulkan = RenderSystem.getDevice()
                                 .createTextureView(mLayerTexture_Vulkan);
                     }
                     layer.refCommandBuffer();
-                    VulkanModIntegration.syncImageLayoutFromArc3D(mLayerTexture_Vulkan, layer);
+                    VulkanIntegration.syncImageLayoutFromArc3D(mLayerTexture_Vulkan, layer);
                     gr.nextStratum();
                     MuiModApi.get().submitGuiElementRenderState(gr, new BlitRenderState(
                             // render target is always premultiplied
@@ -1108,7 +1108,7 @@ public abstract class UIManager implements LifecycleOwner {
                             ~0,
                             /*scissorArea*/ null
                     ));
-                    VulkanModIntegration.addFrameOp(layer::unrefCommandBuffer);
+                    VulkanIntegration.addFrameOp(layer::unrefCommandBuffer);
                 }
                 mLastSubmittedVulkanLayer = layer;
             }
@@ -1257,7 +1257,7 @@ public abstract class UIManager implements LifecycleOwner {
             }
             if (mLayerTexture_Vulkan != null && mLastSubmittedVulkanLayer != null) {
                 if (ModernUIMod.isVulkanBackend()) {
-                    VulkanModIntegration.syncImageLayoutFromVulkan(mLayerTexture_Vulkan, mLastSubmittedVulkanLayer);
+                    VulkanIntegration.syncImageLayoutFromVulkan(mLayerTexture_Vulkan, mLastSubmittedVulkanLayer);
                 }
                 mLastSubmittedVulkanLayer = null;
             }
@@ -1270,8 +1270,8 @@ public abstract class UIManager implements LifecycleOwner {
                     mLayerTexture = null;
                 }
                 if (mLayerTexture_Vulkan != null) {
-                    mLayerTextureView_Vulkan.close();
-                    VulkanModIntegration.releaseWrappedTexture(mLayerTexture_Vulkan);
+                    VulkanIntegration.closeLayerView(mLayerTextureView_Vulkan);
+                    VulkanIntegration.releaseWrappedTexture(mLayerTexture_Vulkan);
                     mLayerTextureView_Vulkan = null;
                     mLayerTexture_Vulkan = null;
                 }
@@ -1364,8 +1364,8 @@ public abstract class UIManager implements LifecycleOwner {
                     sInstance.mLayerTexture = null;
                 }
                 if (sInstance.mLayerTexture_Vulkan != null) {
-                    sInstance.mLayerTextureView_Vulkan.close();
-                    VulkanModIntegration.releaseWrappedTexture(sInstance.mLayerTexture_Vulkan);
+                    VulkanIntegration.closeLayerView(sInstance.mLayerTextureView_Vulkan);
+                    VulkanIntegration.releaseWrappedTexture(sInstance.mLayerTexture_Vulkan);
                     sInstance.mLayerTextureView_Vulkan = null;
                     sInstance.mLayerTexture_Vulkan = null;
                     sInstance.mLastSubmittedVulkanLayer = null;
@@ -1375,11 +1375,11 @@ public abstract class UIManager implements LifecycleOwner {
             ImageStore.getInstance().clear();
             System.gc();
         }, () -> {
-            if (ModernUIMod.isVulkanBackend()) VulkanModIntegration.drainFrameOps();
+            if (ModernUIMod.isVulkanBackend()) VulkanIntegration.drainFrameOps();
         }, () -> {
             Core.requireImmediateContext().unref();
-            if (ModernUIMod.isVulkanModLoaded()) {
-                VulkanModIntegration.closeContext(sInstance == null ? null : sInstance.mUiThread);
+            if (VulkanIntegration.isSupported()) {
+                VulkanIntegration.closeContext(sInstance == null ? null : sInstance.mUiThread);
             }
             LOGGER.debug(MARKER, "Quited Modern UI");
         }, failure -> failure instanceof OwnedGpuRetirements.GpuWaitFailure);

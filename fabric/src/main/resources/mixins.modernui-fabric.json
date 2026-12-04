@@ -47,6 +47,7 @@
     "MixinMinecraft",
     "MixinMouseHandler",
     "MixinRenderSystem",
+    "MixinPolydiumRendererBootstrap",
     "MixinSPIRVCodeGenerator",
     "MixinScreen",
     "MixinSelectionList",

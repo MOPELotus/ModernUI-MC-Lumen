@@ -36,7 +36,7 @@ import icyllis.modernui.annotation.Nullable;
 import icyllis.modernui.annotation.RenderThread;
 import icyllis.modernui.core.Core;
 import icyllis.modernui.mc.ModernUIMod;
-import icyllis.modernui.mc.VulkanModIntegration;
+import icyllis.modernui.mc.VulkanIntegration;
 import icyllis.modernui.text.TextUtils;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -345,7 +345,7 @@ public class ModernFontAtlas extends AbstractTexture implements Dumpable {
                 }
                 case "Vulkan" -> {
                     if (ModernUIMod.isVulkanBackend()) {
-                        VulkanModIntegration.replaceMainImageViewWithSwizzle(textureView, Swizzle.make("111r"));
+                        VulkanIntegration.replaceMainImageViewWithSwizzle(textureView, Swizzle.make("111r"));
                     }
                 }
             }
