@@ -68,6 +68,8 @@ Lumen 3.13.0.13 修复了 Minecraft 26.2 和 26.3 下，部分 Iris 光影在 Op
 
 更早的版本需要对应 Minecraft 和加载器的 VulkanMod。没有合适的包时，使用 OpenGL 即可。
 
+本分支尚未发布的代码加入了 Polydium 1.4.30 Vulkan 回移后端的可选桥接。Polydium 当前正式包遇到 ModernUI 时会禁用该后端，因此直接安装两者的正式版仍不能启用这一组合。OpenGL 共存和 Vulkan 回移支持是两回事；此桥接不会移除 Polydium 的保护。
+
 <details>
 <summary>NeoForge 早期加载窗口</summary>
 

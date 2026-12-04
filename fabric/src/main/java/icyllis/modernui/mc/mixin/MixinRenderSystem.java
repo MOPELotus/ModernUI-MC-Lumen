@@ -24,7 +24,7 @@ import icyllis.arc3d.engine.ContextOptions;
 import icyllis.modernui.core.Core;
 import icyllis.modernui.mc.ModernUIClient;
 import icyllis.modernui.mc.ModernUIMod;
-import icyllis.modernui.mc.VulkanModIntegration;
+import icyllis.modernui.mc.VulkanIntegration;
 import icyllis.modernui.mc.fabric.UIManagerFabric;
 import net.minecraft.util.TimeSource;
 import org.lwjgl.opengl.GL;
@@ -66,17 +66,19 @@ public class MixinRenderSystem {
         options.mDriverBugWorkarounds = ModernUIClient.getGpuDriverBugWorkarounds();
         switch (device.getBackendName()) {
             case "OpenGL" -> {
+                ModernUIMod.setVulkanBackend(false);
                 if (!Core.initOpenGL(options)) {
                     throw new IllegalStateException("Failed to create OpenGL device");
                 }
             }
             case "Vulkan" -> {
-                if (ModernUIMod.isVulkanModLoaded()) {
-                    var context = VulkanModIntegration.wrapContext();
+                if (VulkanIntegration.isSupported()) {
+                    var context = VulkanIntegration.wrapContext();
                     if (!Core.initVulkan(context, options)) {
                         throw new IllegalStateException("Failed to create Vulkan device");
                     }
-                    VulkanModIntegration.configureShaderCaps();
+                    VulkanIntegration.configureShaderCaps();
+                    ModernUIMod.setVulkanBackend(true);
                 } else {
                     throw new UnsupportedOperationException("Unknown Vulkan backend");
                 }

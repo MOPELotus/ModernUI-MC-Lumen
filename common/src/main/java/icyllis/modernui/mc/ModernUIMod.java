@@ -43,6 +43,7 @@ public abstract class ModernUIMod {
     protected static boolean sOptiFineLoaded;
     protected static boolean sIrisApiLoaded;
     protected static volatile boolean sVulkanModLoaded;
+    private static volatile boolean sVulkanBackend;
     protected static volatile boolean sLegendaryTooltipsLoaded;
     protected static volatile boolean sUntranslatedItemsLoaded;
 
@@ -83,6 +84,15 @@ public abstract class ModernUIMod {
 
     public static boolean isVulkanModLoaded() {
         return sVulkanModLoaded;
+    }
+
+    /** The actual renderer selected at initialization, including optional Vulkan backends. */
+    public static boolean isVulkanBackend() {
+        return sVulkanBackend || sVulkanModLoaded;
+    }
+
+    public static void setVulkanBackend(boolean value) {
+        sVulkanBackend = value;
     }
 
     public static boolean isLegendaryTooltipsLoaded() {

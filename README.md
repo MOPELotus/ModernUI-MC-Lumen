@@ -68,6 +68,8 @@ Minecraft 26.2 / 26.3 have a native Vulkan backend, so VulkanMod is not needed. 
 
 Earlier versions need a VulkanMod build for the matching Minecraft version and loader. Use OpenGL if no suitable build is available.
 
+The unreleased code on this branch includes an optional bridge for Polydium 1.4.30’s Vulkan backport. Polydium’s current official build disables this backend when ModernUI is installed, so installing both official releases does not enable it. OpenGL coexistence is separate from Vulkan backport support. This bridge does not remove Polydium’s safety checks.
+
 <details>
 <summary>NeoForge early loading window</summary>
 

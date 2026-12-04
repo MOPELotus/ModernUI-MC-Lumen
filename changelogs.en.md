@@ -2,6 +2,11 @@
 
 # Changelog
 
+## Unreleased
+
+- Add an optional bridge for Polydium 1.4.30’s Vulkan backport. The published Polydium build currently disables that backend when ModernUI is installed; this change does not bypass its protection or enable the combination on its own.
+- Keep the existing VulkanMod bridge and select the integration from the active rendering device.
+
 ## ModernUI Lumen 3.13.0.13
 
 - Require Fabric Loader 0.20.1 and set the Fabric API minimum to match the tested runtime.
