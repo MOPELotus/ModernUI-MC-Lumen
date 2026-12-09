@@ -67,6 +67,7 @@
     "MixinLegacyVulkanScreenshot",
     "MixinLegacyVulkanScreenshotRenderer",
     "AccessFabricVulkanLevelRenderer",
-    "MixinFabricVulkanShutdown"
+    "MixinFabricVulkanShutdown",
+    "MixinPolydiumReloadOverlay"
   ]
 }

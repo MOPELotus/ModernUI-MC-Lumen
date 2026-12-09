@@ -2,6 +2,12 @@
 
 # Changelog
 
+## Unreleased
+
+- Fix 1.21.1 world entry stalling when a completion callback starts another resource reload.
+- Add Fabric compatibility for affected Polydium 1.4.x builds and use upstream support when available.
+- Fix reload-overlay completion ordering without resetting the newer input-passthrough behavior.
+
 ## ModernUI Lumen 3.13.0.13
 
 - Require Fabric Loader 0.20.1 and set the Fabric API minimum to match the tested runtime.
