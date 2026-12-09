@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+- Add Fabric compatibility for affected Polydium 1.4.x builds and use upstream support when available.
+- Fix reload-overlay completion ordering without resetting the newer input-passthrough behavior.
+- Enable the Polydium Vulkan backport for Lumen while retaining other mod conflict and text guards.
+
+## Unreleased
+
 - Add an optional bridge for Polydium 1.4.30’s Vulkan backport. The published Polydium build currently disables that backend when ModernUI is installed; this change does not bypass its protection or enable the combination on its own.
 - Keep the existing VulkanMod bridge and select the integration from the active rendering device.
 
