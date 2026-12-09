@@ -45,7 +45,7 @@ GitHub 提供普通版和 MiSans 版，向 CurseForge 提交的只有普通版�
 | 1.21.11 | `1.21.11` | Fabric / NeoForge | 21+ | 维护中 |
 | 26.1–26.1.2 | `26.1` | Fabric / NeoForge | 25+ | 维护中 |
 | 26.2 | `26.2` | Fabric / NeoForge | 25+ | 维护中 |
-| 26.3 | `master` | Fabric / NeoForge | 25+ | 维护中 |
+| 26.3 | `26.3` | Fabric / NeoForge | 25+ | 维护中 |
 
 Lumen **3.13.0.13** 起要求 Fabric Loader **0.20.1 或以上**。Fabric API 请按实际 Minecraft 版本选包。
 
