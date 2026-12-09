@@ -94,11 +94,13 @@ dependencies {
     include("org.lwjgl:lwjgl-glfw:${lwjgl_version}")
 
     implementation("org.lwjgl:lwjgl-tinyfd:${lwjgl_version}")
-    include("org.lwjgl:lwjgl-tinyfd:${lwjgl_version}")
+    // Native classifier JARs share a module identity. FML can select another
+    // platform's native, so keep the binding and all natives in the mod module.
+    shadow("org.lwjgl:lwjgl-tinyfd:${lwjgl_version}") { transitive = false }
     ['natives-linux', 'natives-macos', 'natives-macos-arm64',
      'natives-windows', 'natives-windows-arm64'].each { classifier ->
         runtimeOnly("org.lwjgl:lwjgl-tinyfd:${lwjgl_version}:${classifier}")
-        include("org.lwjgl:lwjgl-tinyfd:${lwjgl_version}:${classifier}")
+        shadow("org.lwjgl:lwjgl-tinyfd:${lwjgl_version}:${classifier}") { transitive = false }
     }
 
     //implementation(forgeDependencies("com.vladsch.flexmark:flexmark:${flexmark_version}"))
@@ -206,6 +208,35 @@ shadowJar {
     exclude 'META-INF/NOTICE**'
     exclude 'META-INF/README**'
     exclude 'META-INF/maven/**'*/
+}
+
+// Check the production JAR so classifier-module conflicts cannot hide in dev runs.
+shadowJar.doLast {
+    def archive = new java.util.zip.ZipFile(shadowJar.archiveFile.get().asFile)
+    try {
+        ["org/lwjgl/util/tinyfd/TinyFileDialogs.class",
+         "linux/x64/org/lwjgl/tinyfd/liblwjgl_tinyfd.so",
+         "macos/x64/org/lwjgl/tinyfd/liblwjgl_tinyfd.dylib",
+         "macos/arm64/org/lwjgl/tinyfd/liblwjgl_tinyfd.dylib",
+         "windows/x64/org/lwjgl/tinyfd/lwjgl_tinyfd.dll",
+         "windows/arm64/org/lwjgl/tinyfd/lwjgl_tinyfd.dll"].each { path ->
+            if (archive.getEntry(path) == null) {
+                throw new GradleException("Production NeoForge JAR is missing TinyFD resource: " + path)
+            }
+        }
+        def nested = archive.getEntry("META-INF/jarjar/metadata.json")
+        if (nested != null) {
+            def metadata = archive.getInputStream(nested).withCloseable { input ->
+                new groovy.json.JsonSlurper().parse(input)
+            }
+            if (metadata.jars.any { it.identifier.group == 'org.lwjgl' &&
+                    it.identifier.artifact.startsWith('lwjgl-tinyfd') }) {
+                throw new GradleException("TinyFD must be shaded with its natives, not nested")
+            }
+        }
+    } finally {
+        archive.close()
+    }
 }
 
 /*remapJar {

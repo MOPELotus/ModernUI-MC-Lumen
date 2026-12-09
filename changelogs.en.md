@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Fix NeoForge dropping TinyFD classes or platform natives when resolving nested dependencies, which could prevent file dialogs from opening.
+
 - Add Fabric compatibility for affected Polydium 1.4.x builds and use upstream support when available.
 - Fix reload-overlay completion ordering without resetting the newer input-passthrough behavior.
 
