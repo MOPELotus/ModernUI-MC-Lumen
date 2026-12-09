@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": "3.13.0.13",
-  "changelog": "release/changelogs/3.13.0.13.md",
+  "version": "3.13.0.14",
+  "changelog": "release/changelogs/3.13.0.14.md",
   "targets": [
     {
       "branch": "1.21.1",
-      "ref": "c88782ed8b016d4d865e6ee3b828ace85a1ca8b8",
+      "ref": "08423f411467286cf128bbb327ed30c53044c47b",
       "minecraft": "1.21.1",
       "game_versions": [
         "1.21",
@@ -31,7 +31,7 @@
     },
     {
       "branch": "1.21.8",
-      "ref": "17b994fb3a62bb7ece6a91612cfccf73394d006f",
+      "ref": "1a210d6d2f5864e4eac8645737cbf613c3ef79bb",
       "minecraft": "1.21.8",
       "game_versions": [
         "1.21.6",
@@ -58,7 +58,7 @@
     },
     {
       "branch": "1.21.9",
-      "ref": "7a23b3aae09e1971811a38dacdcbe1e45a2a4507",
+      "ref": "1b5d9dff073f6f6e6b8995c629e7d94057aad33a",
       "minecraft": "1.21.9",
       "game_versions": [
         "1.21.9"
@@ -83,7 +83,7 @@
     },
     {
       "branch": "1.21.10",
-      "ref": "c5652a7de90436c610fca0488649230bc5a469cf",
+      "ref": "8fb1385add230863eb72179347905dc5cc4c8c08",
       "minecraft": "1.21.10",
       "game_versions": [
         "1.21.10"
@@ -108,7 +108,7 @@
     },
     {
       "branch": "1.21.11",
-      "ref": "d532be53661c1ff64d90945d96a65ea97b99b3da",
+      "ref": "fe0e8723d01f0aeb15ddeecbe222ccf612c53367",
       "minecraft": "1.21.11",
       "game_versions": [
         "1.21.11"
@@ -133,7 +133,7 @@
     },
     {
       "branch": "26.1",
-      "ref": "f490bcf02cb00640214dd0de0e233f23b95f0370",
+      "ref": "9aa27a2d786faa90f38cdb363303b12b6fb77065",
       "minecraft": "26.1.2",
       "game_versions": [
         "26.1",
@@ -160,7 +160,7 @@
     },
     {
       "branch": "26.2",
-      "ref": "0165da4fe8d5a67acfc22709c26cd0193dd82f40",
+      "ref": "3f60a50ddda7c83e3c6cad4ea46e6b0f269475b9",
       "minecraft": "26.2",
       "game_versions": [
         "26.2"
@@ -185,7 +185,7 @@
     },
     {
       "branch": "26.3",
-      "ref": "031814da8ed5eb08bce9d8cdb68ef149afe0e0df",
+      "ref": "8483e554d197089652ce0140e7a69ee83740db21",
       "minecraft": "26.3",
       "game_versions": [
         "26.3"
@@ -205,6 +205,31 @@
         },
         "neoforge": {
           "minecraft": "[26.3, 26.4)"
+        }
+      }
+    },
+    {
+      "branch": "master",
+      "game_versions": [
+        "26.4"
+      ],
+      "java": 25,
+      "ref": "c5d5bfa0a1f37df7c52658adb371e21685108ef7",
+      "minecraft": "26.4",
+      "metadata": {
+        "fabric": {
+          "minecraft": "~26.4",
+          "java": ">=25",
+          "depends": {
+            "mixinextras": ">=0.5.5",
+            "fabricloader": ">=0.20.1",
+            "minecraft": "~26.4",
+            "java": ">=25",
+            "fabric-api": ">=0.169.2"
+          }
+        },
+        "neoforge": {
+          "minecraft": "[26.4, 26.5)"
         }
       }
     }

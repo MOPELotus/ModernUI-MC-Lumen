@@ -28,6 +28,7 @@ _METADATA_SPEC.loader.exec_module(_METADATA)
 
 API = 'https://minecraft.curseforge.com/api'
 LOADERS = {'fabric': 'Fabric', 'neoforge': 'NeoForge'}
+BRANCHES = {'1.21.1', '1.21.8', '1.21.9', '1.21.10', '1.21.11', '26.1', '26.2', '26.3', 'master'}
 
 
 def require(condition, message):
@@ -44,9 +45,9 @@ def load_plan(path):
     require(plan['changelog'] == f'release/changelogs/{plan["version"]}.md',
             'changelog must match the release version')
     targets = plan['targets']
-    require(len(targets) == 8, 'expected all eight maintained branches')
-    require(len({t['branch'] for t in targets}) == 8, 'duplicate branch')
-    require(len({t['minecraft'] for t in targets}) == 8, 'duplicate build version')
+    require(len(targets) == len(BRANCHES), 'expected all nine maintained branches')
+    require({t['branch'] for t in targets} == BRANCHES, 'wrong or duplicate maintained branch')
+    require(len({t['minecraft'] for t in targets}) == len(BRANCHES), 'duplicate build version')
     for t in targets:
         require(re.fullmatch(r'[0-9a-f]{40}', t['ref']), 'source ref must be a full commit SHA')
         require(t['java'] == (21 if t['minecraft'].startswith('1.21') else 25), 'wrong Java version')

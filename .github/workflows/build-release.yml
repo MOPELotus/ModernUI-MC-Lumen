@@ -154,14 +154,14 @@ jobs:
           pattern: github-release-*
           path: bundle
           merge-multiple: true
-      - name: 核对完整 32 包并生成校验文件
+      - name: 核对完整 36 包并生成校验文件
         run: |
           set -euo pipefail
           python3 scripts/github_release.py validate bundle > bundle/release-validation.json
           (cd bundle && sha256sum *.jar > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v7
         with:
-          name: github-release-complete-32
+          name: github-release-complete-36
           path: bundle/*
           if-no-files-found: error
           retention-days: 14
@@ -183,7 +183,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
-          name: github-release-complete-32
+          name: github-release-complete-36
           path: bundle
       - name: 完整校验后创建草稿，上传齐全再公开
         env:
@@ -237,7 +237,7 @@ jobs:
           if [[ "$PRERELEASE" == true ]]; then flags+=(--prerelease); fi
           gh release create "$RELEASE_TAG" bundle/*.jar bundle/SHA256SUMS.txt bundle/release-validation.json \
             --draft --title "ModernUI Lumen $RELEASE_TAG" --target "$CONTROL_SHA" --notes-file "$notes" "${flags[@]}"
-          # The draft must hold all 32 JARs and both verification files before publication.
+          # The draft must hold all 36 JARs and both verification files before publication.
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" > /tmp/release-drafts.json
           python3 - <<'PY'
           import json, os, pathlib, subprocess

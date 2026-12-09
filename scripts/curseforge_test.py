@@ -47,14 +47,26 @@ class Guards(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
 
-    def test_exact_sixteen_standard_bundle(self):
+    def test_exact_eighteen_standard_bundle(self):
         for target in PLAN['targets']:
             for loader, name in cf.filenames(PLAN, target).items():
                 write_jar(self.root / name, target, loader)
-        self.assertEqual(len(cf.validate_bundle(self.root, PLAN)), 16)
+        self.assertEqual(len(cf.validate_bundle(self.root, PLAN)), 18)
         (self.root / 'unexpected-universal-misans.jar').write_bytes(b'anything')
         with self.assertRaisesRegex(ValueError, 'JAR set mismatch'):
             cf.validate_bundle(self.root, PLAN)
+
+    def test_plan_requires_each_maintained_branch_once(self):
+        self.assertEqual(next(t['minecraft'] for t in PLAN['targets'] if t['branch'] == 'master'), '26.4')
+        for case in ('missing', 'duplicate'):
+            bad = copy.deepcopy(PLAN)
+            if case == 'missing':
+                bad['targets'] = [t for t in bad['targets'] if t['branch'] != 'master']
+            else:
+                bad['targets'][-1]['branch'] = bad['targets'][0]['branch']
+            path = self.root / 'plan.json'
+            path.write_text(json.dumps(bad))
+            with self.subTest(case=case), self.assertRaises(ValueError): cf.load_plan(path)
 
     def test_disguised_misans_and_wrong_version(self):
         target = PLAN['targets'][0]
@@ -188,7 +200,7 @@ class Guards(unittest.TestCase):
                     'forgeconfigapiport' in t['metadata']['fabric']['depends']}
         self.assertEqual(branches, set())
         self.assertTrue(all('fabric-api' in t['metadata']['fabric']['depends'] for t in PLAN['targets']))
-        self.assertEqual(len({v for t in PLAN['targets'] for v in t['game_versions']}), 13)
+        self.assertEqual(len({v for t in PLAN['targets'] for v in t['game_versions']}), 14)
 
     def test_external_config_dependency_and_reference_rejected(self):
         target = PLAN['targets'][0]

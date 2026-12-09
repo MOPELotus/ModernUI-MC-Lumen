@@ -45,10 +45,25 @@ class ReleaseGuards(unittest.TestCase):
         for t in plan['targets']:
             for (loader,edition),name in gh.filenames(plan,t).items():jar(self.root/name,t,loader,edition)
 
-    def test_all32_and_missing_edition(self):
-        self.fill();self.assertEqual(len(gh.validate(self.root,PLAN)),32)
+    def test_all36_and_missing_edition(self):
+        self.fill();self.assertEqual(len(gh.validate(self.root,PLAN)),36)
         next(self.root.glob('*-misans.jar')).unlink()
         with self.assertRaisesRegex(ValueError,'every loader/edition'):gh.validate(self.root,PLAN)
+
+    def test_plan_requires_each_maintained_branch_once(self):
+        from unittest import mock
+        self.assertEqual(next(t['minecraft'] for t in PLAN['targets'] if t['branch'] == 'master'), '26.4')
+        directory = self.root / 'release'
+        directory.mkdir()
+        for case in ('missing', 'duplicate'):
+            bad = copy.deepcopy(PLAN)
+            if case == 'missing':
+                bad['targets'] = [t for t in bad['targets'] if t['branch'] != 'master']
+            else:
+                bad['targets'][-1]['branch'] = bad['targets'][0]['branch']
+            (directory / 'github-targets.json').write_text(json.dumps(bad))
+            with self.subTest(case=case), mock.patch.object(gh, 'ROOT', self.root):
+                with self.assertRaises(ValueError): gh.load_plan()
 
     def test_unexpected_file(self):
         self.fill();(self.root/'wrong.jar').write_bytes(b'bad')

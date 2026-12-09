@@ -155,7 +155,7 @@ jobs:
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern '*-universal.jar' --dir bundle
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt --dir bundle
           (cd bundle && sha256sum --check --ignore-missing SHA256SUMS.txt)
-      - name: 在任何上传前校验完整 16 包
+      - name: 在任何上传前校验完整 18 包
         run: python3 scripts/curseforge.py validate bundle > curseforge-validation.json
       - uses: actions/upload-artifact@v7
         with:

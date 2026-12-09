@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the complete GitHub release: eight branches, both loaders and font editions."""
+"""Validate the complete GitHub release: nine branches, both loaders and font editions."""
 import argparse
 import hashlib
 import importlib.util
@@ -23,6 +23,7 @@ _METADATA_SPEC.loader.exec_module(_METADATA)
 
 LOADERS = {'fabric': 'Fabric', 'neoforge': 'NeoForge'}
 EDITIONS = ('standard', 'misans')
+BRANCHES = {'1.21.1', '1.21.8', '1.21.9', '1.21.10', '1.21.11', '26.1', '26.2', '26.3', 'master'}
 
 
 def require(value, message):
@@ -33,10 +34,10 @@ def require(value, message):
 def load_plan():
     p = json.loads((ROOT / 'release/github-targets.json').read_text())
     require(p['schema'] == 1, 'unsupported plan schema')
-    require({t['branch'] for t in p['targets']} == {'1.21.1', '1.21.8', '1.21.9', '1.21.10', '1.21.11', '26.1', '26.2', '26.3'}, 'wrong branches for this pinned release')
+    require({t['branch'] for t in p['targets']} == BRANCHES, 'wrong branches for this pinned release')
     require(re.fullmatch(r'\d+\.\d+\.\d+\.\d+', p['version']), 'invalid version')
-    require(len(p['targets']) == 8 and len({t['branch'] for t in p['targets']}) == 8, 'expected eight unique branches')
-    require(len({t['minecraft'] for t in p['targets']}) == 8, 'duplicate game build')
+    require(len(p['targets']) == len(BRANCHES), 'expected nine unique branches')
+    require(len({t['minecraft'] for t in p['targets']}) == len(BRANCHES), 'duplicate game build')
     for t in p['targets']:
         require(re.fullmatch(r'[0-9a-f]{40}', t['ref']), 'source must be pinned to a full SHA')
         require(t['java'] == (21 if t['minecraft'].startswith('1.21') else 25), 'wrong Java')
