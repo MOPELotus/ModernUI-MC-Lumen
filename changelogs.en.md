@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## ModernUI Lumen 3.13.0.14
+
 - Add Fabric compatibility for affected Polydium 1.4.x builds and use upstream support when available.
 - Fix reload-overlay completion ordering without resetting the newer input-passthrough behavior.
 - Repair missing Vulkan slot initializers in affected Polydium 1.4.30/1.4.31 builds; skip the repair from 1.4.32 onward.
