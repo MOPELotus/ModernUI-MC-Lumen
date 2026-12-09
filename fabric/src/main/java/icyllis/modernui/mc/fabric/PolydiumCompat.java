@@ -140,8 +140,9 @@ public final class PolydiumCompat {
 
     static boolean overlayNeedsRepair(ClassNode node) {
         MethodNode hidden = null;
+        MethodNode originalCompletion = null;
         for (MethodNode method : node.methods) {
-            if (method.name.equals("polydium$completeOriginalReload")) return false;
+            if (method.name.equals("polydium$completeOriginalReload")) originalCompletion = method;
             if (method.name.equals("polydium$skipReloadRender")) hidden = method;
         }
         if (hidden == null) return false;
@@ -153,7 +154,41 @@ public final class PolydiumCompat {
             if (instruction instanceof FieldInsnNode field && field.getOpcode() == Opcodes.PUTFIELD &&
                     field.desc.equals("J")) completion = true;
         }
-        return callback && !completion;
+        if (originalCompletion == null) return callback && !completion;
+        // The earlier completion-order fix still stalls 1.21.1 nested reloads unless it
+        // also lets Minecraft's completion task queue progress while rendering recursively.
+        String knownCallback = "(Ljava/util/function/Consumer;Ljava/lang/Object;Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;)V";
+        if (!callback || !completion || !originalCompletion.desc.equals(knownCallback)) return false;
+        return !progressesReloadTasks(node, hidden, originalCompletion);
+    }
+
+    private static boolean progressesReloadTasks(ClassNode node, MethodNode hidden, MethodNode completion) {
+        var pending = new java.util.ArrayDeque<String>();
+        var visited = new java.util.HashSet<String>();
+        pending.add(hidden.name + hidden.desc);
+        pending.add(completion.name + completion.desc);
+        while (!pending.isEmpty() && visited.size() < 128) {
+            String signature = pending.removeFirst();
+            if (!visited.add(signature)) continue;
+            for (MethodNode method : node.methods) {
+                if (!signature.equals(method.name + method.desc)) continue;
+                for (var instruction : method.instructions) {
+                    if (instruction instanceof MethodInsnNode call) {
+                        if (call.owner.equals(node.name)) pending.add(call.name + call.desc);
+                        if ((call.owner.equals("net/minecraft/client/Minecraft") || call.owner.equals("net/minecraft/class_310")) &&
+                                (call.name.equals("pollTask") || call.name.equals("method_16075")) && call.desc.equals("()Z")) return true;
+                    }
+                    if (instruction instanceof InvokeDynamicInsnNode dynamic) {
+                        for (Object argument : dynamic.bsmArgs) {
+                            if (argument instanceof Handle handle && handle.getOwner().equals(node.name)) {
+                                pending.add(handle.getName() + handle.getDesc());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     static boolean slotsNeedRepair(ClassNode node) {
