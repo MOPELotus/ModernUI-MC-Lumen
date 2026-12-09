@@ -64,10 +64,11 @@ import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.*;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -580,10 +581,10 @@ public abstract class UIManager implements LifecycleOwner {
     public void onHoverMove(boolean natural) {
         if (mShutdownRequested) return;
         final long now = Core.timeNanos();
-        float x = (float) (minecraft.mouseHandler.xpos() *
-                minecraft.getWindow().getWidth() / minecraft.getWindow().getScreenWidth());
-        float y = (float) (minecraft.mouseHandler.ypos() *
-                minecraft.getWindow().getHeight() / minecraft.getWindow().getScreenHeight());
+        float x = (float) (minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()) *
+                minecraft.getWindow().getWidth() / minecraft.getWindow().getGuiScaledWidth());
+        float y = (float) (minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()) *
+                minecraft.getWindow().getHeight() / minecraft.getWindow().getGuiScaledHeight());
         MotionEvent event = MotionEvent.obtain(now, MotionEvent.ACTION_HOVER_MOVE,
                 x, y, 0);
         mRoot.enqueueInputEvent(event);
@@ -601,10 +602,10 @@ public abstract class UIManager implements LifecycleOwner {
             final long now = Core.timeNanos();
             final Window window = minecraft.getWindow();
             final MouseHandler mouseHandler = minecraft.mouseHandler;
-            float x = (float) (mouseHandler.xpos() *
-                    window.getWidth() / window.getScreenWidth());
-            float y = (float) (mouseHandler.ypos() *
-                    window.getHeight() / window.getScreenHeight());
+            float x = (float) (mouseHandler.getScaledXPos(window) *
+                    window.getWidth() / window.getGuiScaledWidth());
+            float y = (float) (mouseHandler.getScaledYPos(window) *
+                    window.getHeight() / window.getGuiScaledHeight());
             int mods = 0;
             if (minecraft.hasControlDown()) {
                 mods |= KeyEvent.META_CONTROL_ON;
@@ -640,10 +641,10 @@ public abstract class UIManager implements LifecycleOwner {
         if (minecraft.gui.overlay() == null && mScreen != null) {
             //ModernUI.LOGGER.info(MARKER, "Button: {} {} {}", event.getButton(), event.getAction(), event.getMods());
             final long now = Core.timeNanos();
-            float x = (float) (minecraft.mouseHandler.xpos() *
-                    minecraft.getWindow().getWidth() / minecraft.getWindow().getScreenWidth());
-            float y = (float) (minecraft.mouseHandler.ypos() *
-                    minecraft.getWindow().getHeight() / minecraft.getWindow().getScreenHeight());
+            float x = (float) (minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()) *
+                    minecraft.getWindow().getWidth() / minecraft.getWindow().getGuiScaledWidth());
+            float y = (float) (minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()) *
+                    minecraft.getWindow().getHeight() / minecraft.getWindow().getGuiScaledHeight());
             int hoverAction = action == PRESS ?
                     MotionEvent.ACTION_BUTTON_PRESS : MotionEvent.ACTION_BUTTON_RELEASE;
             int touchAction = action == PRESS ?
@@ -778,7 +779,7 @@ public abstract class UIManager implements LifecycleOwner {
                         ? SoundEvent.createVariableRangeEvent(soundEvent)
                         : SoundEvents.EXPERIENCE_ORB_PICKUP;
                 minecraft.getSoundManager().play(
-                        SimpleSoundInstance.forUI(finalSoundEvent, 1.0f, volume)
+                        SimpleSoundInstance.forUI(Holder.direct(finalSoundEvent), 1.0f, volume)
                 );
             }
         }
@@ -1048,25 +1049,26 @@ public abstract class UIManager implements LifecycleOwner {
         }
 
         if (context.getDevice() instanceof GLDevice) {
+            GlStateManager stateManager = GlTexture_Wrapped.stateManager();
             // force changing Blaze3D state
             for (int i = 0; i <= 3; i++) {
                 GL33C.glBindSampler(i, 0);
             }
             GL33C.glDisable(GL33C.GL_STENCIL_TEST);
-            GlStateManager._disableScissorTest();
+            stateManager._disableScissorTest();
             GL33C.glDisable(GL33C.GL_SCISSOR_TEST);
-            GlStateManager._disableDepthTest();
+            stateManager._disableDepthTest();
             GL33C.glDisable(GL33C.GL_DEPTH_TEST);
-            GlStateManager._depthFunc(GL33C.GL_LEQUAL);
+            stateManager._depthFunc(GL33C.GL_LEQUAL);
             GL33C.glDepthFunc(GL33C.GL_LEQUAL);
-            GlStateManager._depthMask(true);
+            stateManager._depthMask(true);
             GL33C.glDepthMask(true);
             for (int i = 3; i >= 0; i--) {
-                GlStateManager._activeTexture(GL33C.GL_TEXTURE0 + i);
-                GlStateManager._bindTexture(0);
+                stateManager._activeTexture(GL33C.GL_TEXTURE0 + i);
+                stateManager._bindTexture(0);
             }
             GL33C.glActiveTexture(GL33C.GL_TEXTURE0);
-            GlStateManager._disableCull();
+            stateManager._disableCull();
         }
 
 
@@ -1090,7 +1092,7 @@ public abstract class UIManager implements LifecycleOwner {
                 gr.nextStratum();
                 MuiModApi.get().submitGuiElementRenderState(gr, new BlitRenderState(
                         // render target is always premultiplied
-                        RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+                        GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
                         // using the nearest sampler is performant
                         TextureSetup.singleTexture(mLayerTextureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)),
                         new Matrix3x2f().scale(1.0F / minecraft.getWindow().getGuiScale()),
@@ -1116,7 +1118,7 @@ public abstract class UIManager implements LifecycleOwner {
                     gr.nextStratum();
                     MuiModApi.get().submitGuiElementRenderState(gr, new BlitRenderState(
                             // render target is always premultiplied
-                            RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+                            GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
                             // using the nearest sampler is performant
                             TextureSetup.singleTexture(mLayerTextureView_Vulkan, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)),
                             new Matrix3x2f().scale(1.0F / minecraft.getWindow().getGuiScale()),
@@ -1199,20 +1201,18 @@ public abstract class UIManager implements LifecycleOwner {
                                ClientTooltipPositioner positioner,
                                Identifier tooltipStyle) {
         drawExtTooltip(itemStack, graphics, components, x, y, font, screenWidth, screenHeight,
-                positioner, tooltipStyle, false);
+                positioner, tooltipStyle, 0);
     }
 
     public void drawExtTooltip(ItemStack itemStack, GuiGraphicsExtractor graphics,
                                List<ClientTooltipComponent> components, int x, int y, Font font,
                                int screenWidth, int screenHeight, ClientTooltipPositioner positioner,
-                               Identifier tooltipStyle, boolean extraSpaceAfterFirstLine) {
+                               Identifier tooltipStyle, int extraSpaceAfterFirstLine) {
         // screen coordinates to pixels for rendering
         final Window window = minecraft.getWindow();
         final MouseHandler mouseHandler = minecraft.mouseHandler;
-        final double cursorX = mouseHandler.xpos() *
-                (double) window.getGuiScaledWidth() / (double) window.getScreenWidth();
-        final double cursorY = mouseHandler.ypos() *
-                (double) window.getGuiScaledHeight() / (double) window.getScreenHeight();
+        final double cursorX = mouseHandler.getScaledXPos(window);
+        final double cursorY = mouseHandler.getScaledYPos(window);
         final int mouseX = (int) cursorX;
         final int mouseY = (int) cursorY;
         final float partialX;
@@ -1495,7 +1495,7 @@ public abstract class UIManager implements LifecycleOwner {
                         back = MuiModApi.get().isKeyBindingMatches(minecraft.options.keyInventory,
                                 new net.minecraft.client.input.KeyEvent(event.getScanCode(),
                                         SDLKeyboard.SDL_GetKeyFromScancode(event.getScanCode(), (short) 0, false),
-                                        SdlInput.toMinecraftModifiers(event.getModifiers())));
+                                        SdlInput.toMinecraftModifiers(event.getModifiers()), event.getRepeatCount() > 0));
                     }
                 } else {
                     back = event.getKeyCode() == KeyEvent.KEY_ESCAPE;

@@ -25,7 +25,7 @@ import icyllis.modernui.mc.ModernUIClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -66,8 +66,8 @@ public abstract class MixinCommandSuggestions {
     public abstract void showSuggestions(boolean b);
 
     @Inject(method = "updateCommandInfo",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientSuggestionProvider;" +
-                    "getCustomTabSuggestions()Ljava/util/Collection;"),
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/suggestions/SuggestionContext;" +
+                    "customTabSuggestions()Ljava/util/Collection;"),
             cancellable = true)
     private void onUpdateCommandInfo(CallbackInfo ci) {
         if (ModernUIClient.sEmojiShortcodes) {
@@ -82,7 +82,7 @@ public abstract class MixinCommandSuggestions {
                             candidate.charAt(startPos + 1)
                     );
                     if (!suggestions.isEmpty()) {
-                        pendingSuggestions = SharedSuggestionProvider.suggest(suggestions,
+                        pendingSuggestions = SuggestionContext.suggest(suggestions,
                                 new SuggestionsBuilder(candidate, startPos));
                         pendingSuggestions.thenRun(() -> {
                             if (!pendingSuggestions.isDone()) {

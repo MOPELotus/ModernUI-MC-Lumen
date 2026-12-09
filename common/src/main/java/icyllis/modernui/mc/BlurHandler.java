@@ -22,6 +22,7 @@ import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import icyllis.modernui.animation.ColorEvaluator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.Screen;
@@ -305,7 +306,7 @@ public enum BlurHandler {
             ScreenRectangle scissorArea = MuiModApi.get().peekScissorStack(gr);
             MuiModApi.get().submitGuiElementRenderState(gr,
                     new GradientRectangleRenderState(
-                            RenderPipelines.GUI,
+                            GuiPipeline.DEFAULT,
                             TextureSetup.noTexture(),
                             new Matrix3x2f(gr.pose()),
                             x1, y1, x2, y2,

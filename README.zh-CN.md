@@ -10,6 +10,8 @@ Lumen 主要继续维护下面这些 Minecraft 版本，并修复滚动歌词的
 
 [下载](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.13) · [更新记录](changelogs.md) · [问题反馈](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
 
+Minecraft 26.4 的适配位于 `master`，目前仅有未发布的源码构建，不包含在 3.13.0.13 中。26.3 由独立的 `26.3` 分支维护。
+
 ## 功能
 
 大部分功能和上游相同，安装后按 **Ctrl+K** 打开操作中心，在「偏好设置」里调整：
@@ -45,7 +47,8 @@ GitHub 提供普通版和 MiSans 版，向 CurseForge 提交的只有普通版�
 | 1.21.11 | `1.21.11` | Fabric / NeoForge | 21+ | 维护中 |
 | 26.1–26.1.2 | `26.1` | Fabric / NeoForge | 25+ | 维护中 |
 | 26.2 | `26.2` | Fabric / NeoForge | 25+ | 维护中 |
-| 26.3 | `master` | Fabric / NeoForge | 25+ | 维护中 |
+| 26.3 | `26.3` | Fabric / NeoForge | 25+ | 维护中 |
+| 26.4 | `master` | Fabric / NeoForge | 25+ | 维护中；尚未发布 |
 
 Lumen **3.13.0.13** 起要求 Fabric Loader **0.20.1 或以上**。Fabric API 请按实际 Minecraft 版本选包。
 
@@ -59,12 +62,13 @@ Lumen **3.13.0.13** 起要求 Fabric Loader **0.20.1 或以上**。Fabric API �
 | 26.1–26.1.2 | `0.155.3+26.1.2` |
 | 26.2 | `0.161.0+26.2` |
 | 26.3 | `0.165.2+26.3` |
+| 26.4（源码构建） | `0.169.2+26.4` |
 
 ## Vulkan 和已知兼容问题
 
 Lumen 3.13.0.13 修复了 Minecraft 26.2 和 26.3 下，部分 Iris 光影在 OpenGL 模式中出现的地形、天空错画，以及打开 ModernUI 菜单后世界画面变黑的问题。
 
-26.2 / 26.3 可以使用 Minecraft 自带的 Vulkan，不需要 VulkanMod。在启动器的**游戏参数**中填写 `--graphicsBackend VULKAN`；切回 OpenGL 用 `--graphicsBackend OPENGL`。不要把它们填进 JVM 参数。
+26.2 / 26.3 / 26.4 可以使用 Minecraft 自带的 Vulkan，不需要 VulkanMod。在启动器的**游戏参数**中填写 `--graphicsBackend VULKAN`；切回 OpenGL 用 `--graphicsBackend OPENGL`。不要把它们填进 JVM 参数。
 
 使用 VulkanMod 时，需要选择对应 Minecraft 版本和加载器的构建。没有合适的 Vulkan 后端时，使用 OpenGL 即可。
 
@@ -80,6 +84,8 @@ earlyWindowControl = false
 ```
 
 我们在 Linux / NVIDIA 上测试的 NeoForge 26.3.0.101 也需要这个设置，否则可能启动崩溃或在退出时报 GPU 资源未释放。其他系统不一定有同样表现。
+
+26.4 的测试使用 NeoForge 26.4.0.0-beta，OpenGL 和 Vulkan 均关闭这个窗口。在 Linux / NVIDIA 580.196.07 上，保留早期窗口会在加载线程中崩溃；不安装 Lumen 的对照也能复现。
 
 </details>
 

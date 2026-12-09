@@ -88,19 +88,19 @@ public abstract class MixinScrollPanel implements ScrollController.IListener {
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void preRender(GuiGraphicsExtractor gr, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+    private void preRender(GuiGraphicsExtractor gr, CallbackInfo ci) {
         modernUI_MC$mScrollController.update(MuiModApi.getElapsedTime());
     }
 
-    @Inject(method = "extractRenderState", at = @At(value = "INVOKE", shift = At.Shift.BEFORE, target = "Lnet/neoforged/neoforge/client/gui/widget/ScrollPanel;drawPanel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIII)V"), remap = false)
-    private void preDrawPanel(@Nonnull GuiGraphicsExtractor gr, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+    @Inject(method = "extractRenderState", at = @At(value = "INVOKE", shift = At.Shift.BEFORE, target = "Lnet/neoforged/neoforge/client/gui/widget/ScrollPanel;drawPanel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"), remap = false)
+    private void preDrawPanel(@Nonnull GuiGraphicsExtractor gr, CallbackInfo ci) {
         gr.pose().pushMatrix();
         gr.pose().translate(0,
                 ((int) (((int) scrollDistance - scrollDistance) * (float) client.getWindow().getGuiScale())) / (float) client.getWindow().getGuiScale());
     }
 
-    @Inject(method = "extractRenderState", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lnet/neoforged/neoforge/client/gui/widget/ScrollPanel;drawPanel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIII)V"), remap = false)
-    private void postDrawPanel(@Nonnull GuiGraphicsExtractor gr, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+    @Inject(method = "extractRenderState", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lnet/neoforged/neoforge/client/gui/widget/ScrollPanel;drawPanel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"), remap = false)
+    private void postDrawPanel(@Nonnull GuiGraphicsExtractor gr, CallbackInfo ci) {
         gr.pose().popMatrix();
     }
 

@@ -18,14 +18,15 @@ public final class VulkanPipelineCleanupCompat {
 
 
     public static boolean needsCleanup(ClassNode target) {
-        // The 26.3 hook also reads this peer to resolve aliases against a native
-        // owner. Do not apply its shadow fields to an unsupported older shape.
-        return target.fields.stream().anyMatch(f -> f.name.equals("withStencilPipeline") && f.desc.equals("J"))
-                && needsCleanup(target, "withDepthStencilPipeline");
+        return needsCleanup(target, "withDepthStencilPipeline");
     }
 
     public static boolean needsCleanup(ClassNode target, String fieldName) {
-        if (target.fields.stream().noneMatch(f -> f.name.equals(fieldName) && f.desc.equals("J"))) {
+        // Both legacy hooks shadow all four variants. RenderPearl 26.4 owns a
+        // single pipeline and destroys it itself; never inject legacy shadows
+        // into that implementation or a partially matching future layout.
+        if (!hasLegacyVariants(target) || target.fields.stream()
+                .noneMatch(f -> f.name.equals(fieldName) && f.desc.equals("J"))) {
             return false;
         }
         var destroy = target.methods.stream().filter(m -> m.name.equals("destroy") && m.desc.equals("()V"))
@@ -38,6 +39,14 @@ public final class VulkanPipelineCleanupCompat {
                     && field.name.equals(fieldName) && field.getOpcode() == Opcodes.GETFIELD) return false;
             if (instruction instanceof MethodInsnNode call && call.owner.equals(target.name)
                     && call.name.equals(fieldName)) return false;
+        }
+        return true;
+    }
+
+    private static boolean hasLegacyVariants(ClassNode target) {
+        for (String field : new String[]{"withStencilPipeline", "withDepthStencilPipeline",
+                "withDepthPipeline", "withoutDepthPipeline"}) {
+            if (target.fields.stream().noneMatch(f -> f.name.equals(field) && f.desc.equals("J"))) return false;
         }
         return true;
     }

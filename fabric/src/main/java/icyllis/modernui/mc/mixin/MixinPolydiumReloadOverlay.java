@@ -29,11 +29,10 @@ public abstract class MixinPolydiumReloadOverlay {
     @Shadow private long fadeOutStart;
 
     @WrapMethod(method = "extractRenderState")
-    private void modernui$renderHiddenReload(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                            float partialTick, Operation<Void> original) {
+    private void modernui$renderHiddenReload(GuiGraphicsExtractor graphics, Operation<Void> original) {
         if (!PolydiumCompat.hideReloadOverlay() || !fadeIn ||
                 (minecraft.level == null && modernui$screen() == null)) {
-            original.call(graphics, mouseX, mouseY, partialTick);
+            original.call(graphics);
             return;
         }
         if (fadeOutStart != -1L) {
@@ -58,7 +57,7 @@ public abstract class MixinPolydiumReloadOverlay {
         }
         Screen screen = modernui$screen();
         if (screen != null) {
-            screen.extractRenderStateWithTooltipAndSubtitles(graphics, mouseX, mouseY, partialTick);
+            screen.extractRenderStateWithTooltipAndSubtitles(graphics);
         }
     }
 

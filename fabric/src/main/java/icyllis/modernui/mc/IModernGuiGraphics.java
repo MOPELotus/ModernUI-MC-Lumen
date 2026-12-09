@@ -27,5 +27,8 @@ import javax.annotation.Nonnull;
  */
 public interface IModernGuiGraphics {
 
+    @Nonnull
+    ItemStack modernUI_MC$getTooltipStack();
+
     void modernUI_MC$setTooltipStack(@Nonnull ItemStack stack);
 }

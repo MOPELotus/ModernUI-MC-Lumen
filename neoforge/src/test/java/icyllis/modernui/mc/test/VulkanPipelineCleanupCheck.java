@@ -20,6 +20,14 @@ public final class VulkanPipelineCleanupCheck {
                 check(new ClassReader(input), jar);
             }
         }
+        var legacy = new ClassNode();
+        legacy.name = TARGET;
+        for (String field : new String[]{"withDepthStencilPipeline", "withStencilPipeline",
+                "withDepthPipeline", "withoutDepthPipeline"}) {
+            legacy.fields.add(new FieldNode(Opcodes.ACC_PRIVATE, field, "J", null, null));
+        }
+        legacy.methods.add(new MethodNode(Opcodes.ACC_PUBLIC, "destroy", "()V", null, null));
+        checkLegacy(legacy, "synthetic legacy NeoForge layout");
         require(!VulkanPipelineCleanupCompat.ownsDistinctHandle(0, 1, 2), "Null handle must not be destroyed");
         require(!VulkanPipelineCleanupCompat.ownsDistinctHandle(1, 1, 2), "Depth alias must not be destroyed twice");
         require(!VulkanPipelineCleanupCompat.ownsDistinctHandle(2, 1, 2), "Plain alias must not be destroyed twice");
@@ -71,11 +79,29 @@ public final class VulkanPipelineCleanupCheck {
         }
         require(extraDestroys == 1 && extraGuards == 1, "Stencil-only cleanup must have its own guarded destruction");
 
-        System.out.println("NeoForge extra stencil cleanup: actual compile/runtime bytecode, future fixed/absent field and alias guards passed");
+        System.out.println("NeoForge extra stencil cleanup: actual compile/runtime bytecode, 26.4 single owner, legacy/fixed/absent field and alias guards passed");
     }
 
     private static void check(ClassReader reader, String origin) {
         var node = new ClassNode();reader.accept(node, 0);
+        if (node.fields.stream().anyMatch(f -> f.name.equals("pipeline") && f.desc.equals("J"))) {
+            require(!VulkanPipelineCleanupCompat.needsCleanup(node), "Single-pipeline native owner must skip legacy depth/stencil hook: " + origin);
+            require(!VulkanPipelineCleanupCompat.needsCleanup(node, "withStencilPipeline"), "Single-pipeline native owner must skip legacy stencil hook: " + origin);
+            var destroy = node.methods.stream().filter(m -> m.name.equals("destroy") && m.desc.equals("()V"))
+                    .findFirst().orElseThrow();
+            boolean readsOwned = false, destroysOwned = false;
+            for (var instruction : destroy.instructions) {
+                if (instruction instanceof FieldInsnNode field && field.owner.equals(node.name)
+                        && field.name.equals("pipeline") && field.getOpcode() == Opcodes.GETFIELD) readsOwned = true;
+                if (instruction instanceof MethodInsnNode call && call.name.equals("vkDestroyPipeline")) destroysOwned = true;
+            }
+            require(readsOwned && destroysOwned, "26.4 must destroy its actual pipeline without our hook: " + origin);
+            return;
+        }
+        checkLegacy(node, origin);
+    }
+
+    private static void checkLegacy(ClassNode node, String origin) {
         require(VulkanPipelineCleanupCompat.needsCleanup(node), "Expected confirmed unfixed NeoForge pipeline: " + origin);
         require(VulkanPipelineCleanupCompat.needsCleanup(node, "withStencilPipeline"), "Actual NeoForge stencil-only field also needs cleanup: " + origin);
 

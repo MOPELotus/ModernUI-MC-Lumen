@@ -208,6 +208,33 @@ shadowJar {
     exclude 'META-INF/maven/**'*/
 }
 
+// A development class tweaker is not applied by FML to the published shadow JAR.
+// Check the actual artifact so dev-only accessibility cannot hide a broken release.
+shadowJar.doLast {
+    def expected = project(":common").file("src/main/resources/modernui.classtweaker")
+            .readLines().findAll { it.startsWith("accessible ") }.collect { line ->
+                def parts = line.trim().split(/\s+/)
+                if (parts[1] == "class") return "public " + parts[2].replace('/', '.')
+                if (parts[1] == "field") return "public " + parts[2].replace('/', '.') + " " + parts[3]
+                throw new GradleException("Unsupported class-tweaker directive: " + line)
+            }.toSet()
+    def archive = new java.util.zip.ZipFile(shadowJar.archiveFile.get().asFile)
+    try {
+        def entry = archive.getEntry("META-INF/accesstransformer.cfg")
+        if (entry == null) throw new GradleException("Production NeoForge JAR is missing its access transformer")
+        def actual = archive.getInputStream(entry).withCloseable { input ->
+            input.getText('UTF-8').readLines().collect { it.split('#', 2)[0].trim() }
+                    .findAll { !it.isEmpty() }.toSet()
+        }
+        if (actual != expected) {
+            throw new GradleException("Production NeoForge access transformer differs from common class tweaker: " +
+                    "missing=" + (expected - actual) + ", extra=" + (actual - expected))
+        }
+    } finally {
+        archive.close()
+    }
+}
+
 /*remapJar {
     dependsOn(shadowJar)
     inputFile.set(shadowJar.archiveFile)

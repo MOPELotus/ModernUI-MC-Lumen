@@ -67,17 +67,17 @@ public class MenuScreen<T extends @NonNull AbstractContainerMenu>
     }
 
     @Override
-    public void extractBackground(@Nonnull GuiGraphicsExtractor gr, int mouseX, int mouseY, float deltaTick) {
+    public void extractBackground(@Nonnull GuiGraphicsExtractor gr) {
         ScreenCallback callback = getCallback();
         if (callback == null || callback.hasDefaultBackground()) {
-            super.extractBackground(gr, mouseX, mouseY, deltaTick);
+            super.extractBackground(gr);
         }
     }
 
     @Override
-    public void extractRenderState(@Nonnull GuiGraphicsExtractor gr, int mouseX, int mouseY, float deltaTick) {
-        mHost.render(gr, mouseX, mouseY, deltaTick);
-        super.extractRenderState(gr, mouseX, mouseY, deltaTick);
+    public void extractRenderState(@Nonnull GuiGraphicsExtractor gr) {
+        mHost.render(gr, gr.mouseX(), gr.mouseY(), gr.partialTicks());
+        super.extractRenderState(gr);
     }
 
     @Override
@@ -163,12 +163,14 @@ public class MenuScreen<T extends @NonNull AbstractContainerMenu>
         if (checkHotbarKeyPressed(event)) {
             return true;
         }
+        var hoveredSlotWidget = getHoveredSlot();
+        var hoveredSlot = hoveredSlotWidget != null ? hoveredSlotWidget.slot() : null;
         if (hoveredSlot != null && hoveredSlot.hasItem()) {
             if (minecraft.options.keyPickItem.matches(event)) {
-                slotClicked(hoveredSlot, hoveredSlot.index, 0, ContainerInput.CLONE);
+                slotClicked(hoveredSlotWidget, hoveredSlot.index, 0, ContainerInput.CLONE);
                 return true;
             } else if (minecraft.options.keyDrop.matches(event)) {
-                slotClicked(hoveredSlot, hoveredSlot.index, event.hasControlDown() ? 1 : 0, ContainerInput.THROW);
+                slotClicked(hoveredSlotWidget, hoveredSlot.index, event.hasControlDown() ? 1 : 0, ContainerInput.THROW);
                 return true;
             }
         }

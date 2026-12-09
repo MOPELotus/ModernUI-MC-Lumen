@@ -27,6 +27,7 @@ import icyllis.modernui.mc.text.CharacterStyle;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.inventory.tooltip.*;
@@ -531,14 +532,14 @@ public final class TooltipRenderer implements ScrollController.IListener {
                             float partialX, float partialY, @Nullable ClientTooltipPositioner positioner,
                             @Nullable Identifier tooltipStyle) {
         drawTooltip(itemStack, gr, list, mouseX, mouseY, font, screenWidth, screenHeight,
-                partialX, partialY, positioner, tooltipStyle, false);
+                partialX, partialY, positioner, tooltipStyle, 0);
     }
 
     public void drawTooltip(@Nonnull ItemStack itemStack, @Nonnull GuiGraphicsExtractor gr,
                             @Nonnull List<ClientTooltipComponent> list, int mouseX, int mouseY,
                             @Nonnull Font font, int screenWidth, int screenHeight,
                             float partialX, float partialY, @Nullable ClientTooltipPositioner positioner,
-                            @Nullable Identifier tooltipStyle, boolean extraSpaceAfterFirstLine) {
+                            @Nullable Identifier tooltipStyle, int extraSpaceAfterFirstLine) {
         mDraw = true;
 
         if (itemStack != mLastSeenItem || mNumDrawsInThisFrame > 0) {
@@ -548,7 +549,10 @@ public final class TooltipRenderer implements ScrollController.IListener {
 
         int tooltipWidth;
         int tooltipHeight;
-        boolean titleGap = extraSpaceAfterFirstLine && list.size() > 1;
+        // In 26.4 this is a component boundary, not a boolean or a pixel count.
+        int titleLineCount = extraSpaceAfterFirstLine > 0 && extraSpaceAfterFirstLine < list.size()
+                ? extraSpaceAfterFirstLine : 0;
+        boolean titleGap = titleLineCount != 0;
         int titleBreakHeight = 0;
         if (list.size() == 1) {
             ClientTooltipComponent component = list.get(0);
@@ -565,7 +569,7 @@ public final class TooltipRenderer implements ScrollController.IListener {
                 tooltipHeight += componentHeight;
                 if (i == 0) {
                     titleBreakHeight = componentHeight;
-                    if (component instanceof ClientTextTooltip) {
+                    if (extraSpaceAfterFirstLine == 0 && component instanceof ClientTextTooltip) {
                         if (!itemStack.isEmpty()) {
                             // item stack provided, always add title gap
                             titleGap = true;
@@ -577,7 +581,7 @@ public final class TooltipRenderer implements ScrollController.IListener {
                             }
                         }
                     }
-                } else if (i <= 2 && !titleGap && component instanceof ClientTextTooltip) {
+                } else if (extraSpaceAfterFirstLine == 0 && i <= 2 && !titleGap && component instanceof ClientTextTooltip) {
                     // check first three lines to see if title gap is needed
                     final Style lineStyle = findSingleStyle((ClientTextTooltip) component);
                     if (lineStyle == null) {
@@ -590,6 +594,14 @@ public final class TooltipRenderer implements ScrollController.IListener {
                         titleGap = true;
                     }
                 }
+            }
+            if (titleLineCount != 0) {
+                titleBreakHeight = 0;
+                for (int i = 0; i < titleLineCount; i++) {
+                    titleBreakHeight += list.get(i).getHeight(font);
+                }
+            } else if (titleGap) {
+                titleLineCount = 1;
             }
             if (!titleGap) {
                 tooltipHeight -= TITLE_GAP;
@@ -717,14 +729,14 @@ public final class TooltipRenderer implements ScrollController.IListener {
         }
         for (int i = 0; i < list.size(); i++) {
             ClientTooltipComponent component = list.get(i);
-            if (titleGap && i == 0 && sCenterTitle) {
+            if (titleGap && i < titleLineCount && sCenterTitle) {
                 component.extractText(gr, font, drawX + (tooltipWidth - component.getWidth(font)) / 2, drawY);
             } else if (mLayoutRTL) {
                 component.extractText(gr, font, drawX + tooltipWidth - component.getWidth(font), drawY);
             } else {
                 component.extractText(gr, font, drawX, drawY);
             }
-            if (titleGap && i == 0) {
+            if (titleGap && i == titleLineCount - 1) {
                 drawY += TITLE_GAP;
             }
             drawY += component.getHeight(font);
@@ -740,7 +752,7 @@ public final class TooltipRenderer implements ScrollController.IListener {
             } else {
                 component.extractImage(font, drawX, drawY, tooltipWidth, tooltipHeight, gr);
             }
-            if (titleGap && i == 0) {
+            if (titleGap && i == titleLineCount - 1) {
                 drawY += TITLE_GAP;
             }
             drawY += component.getHeight(font);
@@ -885,7 +897,7 @@ public final class TooltipRenderer implements ScrollController.IListener {
                                  int colorUL, int colorUR, int colorLR, int colorLL) {
         MuiModApi.get().submitGuiElementRenderState(gr,
                 new GradientRectangleRenderState(
-                        RenderPipelines.GUI,
+                        GuiPipeline.DEFAULT,
                         TextureSetup.noTexture(),
                         pose,
                         left, top, right, bottom,

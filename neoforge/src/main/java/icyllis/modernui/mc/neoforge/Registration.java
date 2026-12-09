@@ -339,8 +339,7 @@ final class Registration {
             }*/
         }
 
-        static class GuiScaleValueSet implements OptionInstance.IntRangeBase,
-                OptionInstance.SliderableOrCyclableValueSet<Integer> {
+        static class GuiScaleValueSet implements OptionInstance.IntRangeBase {
 
             @Override
             public int minInclusive() {
@@ -361,7 +360,7 @@ final class Registration {
             @Nonnull
             @Override
             public Optional<Integer> validateValue(@Nonnull Integer value) {
-                return Optional.of(Mth.clamp(value, minInclusive(), maxInclusive()));
+                return Optional.of(Math.clamp(value, minInclusive(), maxInclusive()));
             }
 
             @Nonnull
@@ -375,17 +374,6 @@ final class Registration {
                     return DataResult.error(() ->
                             "Value " + value + " outside of range [" + minInclusive() + ":" + max + "]", value);
                 });
-            }
-
-            @Nonnull
-            @Override
-            public CycleButton.ValueListSupplier<Integer> valueListSupplier() {
-                return CycleButton.ValueListSupplier.create(IntStream.range(minInclusive(), maxInclusive() + 1).boxed().toList());
-            }
-
-            @Override
-            public boolean createCycleButton() {
-                return false;
             }
 
             @Override
@@ -404,10 +392,11 @@ final class Registration {
         }*/
 
         @SubscribeEvent
-        static void onRegisterMenuScreens(@Nonnull RegisterMenuScreensEvent event) {
+        static void onRegisterMenuScreens(@Nonnull RegisterEvent event) {
             if (ModernUIMod.sDevelopment) {
-                event.register(MuiRegistries.TEST_MENU.get(), MenuScreenFactory.create(menu ->
-                        new TestPauseFragment()));
+                event.register(net.minecraft.client.core.registries.ClientRegistries.MENU_SCREEN, helper ->
+                        helper.register(MuiRegistries.TEST_MENU_KEY, MenuScreenFactory.create(menu ->
+                                new TestPauseFragment())));
             }
         }
 

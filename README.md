@@ -10,6 +10,8 @@ Lumen maintains the Minecraft versions listed below, with fixes for scrolling-ly
 
 [Downloads](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.13) · [Changelog](changelogs.en.md) · [Issues](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
 
+The Minecraft 26.4 port is available on `master` as an unreleased source build; it is not included in release 3.13.0.13. Minecraft 26.3 is maintained on the `26.3` branch.
+
 ## Features
 
 Most features come from upstream. Press **Ctrl+K** to open the action center, then open **Preferences**:
@@ -45,7 +47,8 @@ GitHub releases include both editions; only the standard edition is submitted to
 | 1.21.11 | `1.21.11` | Fabric / NeoForge | 21+ | Maintained |
 | 26.1–26.1.2 | `26.1` | Fabric / NeoForge | 25+ | Maintained |
 | 26.2 | `26.2` | Fabric / NeoForge | 25+ | Maintained |
-| 26.3 | `master` | Fabric / NeoForge | 25+ | Maintained |
+| 26.3 | `26.3` | Fabric / NeoForge | 25+ | Maintained |
+| 26.4 | `master` | Fabric / NeoForge | 25+ | Maintained; source builds only |
 
 For Lumen **3.13.0.13** and later, use Fabric Loader **0.20.1 or newer**. Choose Fabric API for the exact Minecraft version.
 
@@ -59,12 +62,13 @@ For Lumen **3.13.0.13** and later, use Fabric Loader **0.20.1 or newer**. Choose
 | 26.1–26.1.2 | `0.155.3+26.1.2` |
 | 26.2 | `0.161.0+26.2` |
 | 26.3 | `0.165.2+26.3` |
+| 26.4 (source builds) | `0.169.2+26.4` |
 
 ## Vulkan and compatibility notes
 
 Lumen 3.13.0.13 fixes terrain and sky artifacts and a black screen after opening a ModernUI menu with affected Iris shader packs on OpenGL in Minecraft 26.2 and 26.3.
 
-Minecraft 26.2 / 26.3 have a native Vulkan backend, so VulkanMod is not needed. Add `--graphicsBackend VULKAN` to the launcher's **game arguments**, or `--graphicsBackend OPENGL` to switch back. These are not JVM arguments.
+Minecraft 26.2 / 26.3 / 26.4 have a native Vulkan backend, so VulkanMod is not needed. Add `--graphicsBackend VULKAN` to the launcher's **game arguments**, or `--graphicsBackend OPENGL` to switch back. These are not JVM arguments.
 
 For VulkanMod, use a build matching the Minecraft version and loader. Use OpenGL if no suitable Vulkan backend is available.
 
@@ -80,6 +84,8 @@ earlyWindowControl = false
 ```
 
 The NeoForge 26.3.0.101 setup we tested on Linux / NVIDIA also needs this setting to avoid startup crashes or reports of unclosed GPU resources on exit. Other systems may behave differently.
+
+Our 26.4 tests use NeoForge 26.4.0.0-beta with this setting disabled on both OpenGL and Vulkan. With the early window enabled, Linux / NVIDIA 580.196.07 crashed in the early rendering thread even without Lumen installed.
 
 </details>
 

@@ -38,7 +38,7 @@
   "depends": {
     "mixinextras": ">=0.5.5",
     "fabricloader": ">=${loader_version}",
-    "minecraft": "~26.3",
+    "minecraft": "~26.4",
     "java": ">=25",
     "fabric-api": ">=${api_min_version}"
   },

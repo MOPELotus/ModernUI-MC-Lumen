@@ -21,7 +21,7 @@ package icyllis.modernui.mc;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
 
@@ -187,7 +187,7 @@ public class ExtendedGuiGraphics {
         ScreenRectangle scissorArea = MuiModApi.get().peekScissorStack(guiGraphics);
         MuiModApi.get().submitGuiElementRenderState(guiGraphics,
                 new GradientRectangleRenderState(
-                        RenderPipelines.GUI,
+                        GuiPipeline.DEFAULT,
                         TextureSetup.noTexture(),
                         new Matrix3x2f(pose()),
                         left, top, right, bottom,

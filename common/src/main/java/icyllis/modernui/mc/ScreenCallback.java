@@ -54,7 +54,9 @@ public interface ScreenCallback {
             return true;
         return MuiModApi.get().isKeyBindingMatches(
                 Minecraft.getInstance().options.keyInventory,
-                new net.minecraft.client.input.KeyEvent(keyCode, event.getScanCode(), event.getModifiers())
+                new net.minecraft.client.input.KeyEvent(event.getScanCode(),
+                        ((SdlInput.KeycodeCarrier) event).modernui$getKeycode(),
+                        SdlInput.toMinecraftModifiers(event.getModifiers()), event.getRepeatCount() > 0)
         );
     }
 

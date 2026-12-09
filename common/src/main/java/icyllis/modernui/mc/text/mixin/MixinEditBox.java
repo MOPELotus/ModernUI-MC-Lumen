@@ -23,8 +23,10 @@ import icyllis.modernui.mc.GradientRectangleRenderState;
 import icyllis.modernui.mc.MuiModApi;
 import icyllis.modernui.mc.text.*;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.IMEPreeditOverlay;
@@ -35,7 +37,6 @@ import net.minecraft.client.renderer.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import org.joml.Matrix3x2f;
 import org.objectweb.asm.Opcodes;
@@ -68,6 +69,9 @@ public abstract class MixinEditBox extends AbstractWidget {
 
     @Shadow
     private boolean isEditable;
+
+    @Shadow
+    private boolean canChangeValue;
 
     @Shadow
     private int textColor;
@@ -147,8 +151,7 @@ public abstract class MixinEditBox extends AbstractWidget {
             at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/EditBox;isEditable:Z",
                     opcode = Opcodes.GETFIELD),
             cancellable = true)
-    public void onRenderWidget(@Nonnull GuiGraphicsExtractor gr, int mouseX, int mouseY, float deltaTicks,
-                               CallbackInfo ci) {
+    public void onRenderWidget(@Nonnull GuiGraphicsExtractor gr, CallbackInfo ci) {
         final TextLayoutEngine engine = TextLayoutEngine.getInstance();
 
         final int color = isEditable ? textColor : textColorUneditable;
@@ -156,11 +159,11 @@ public abstract class MixinEditBox extends AbstractWidget {
         final String viewText =
                 engine.getStringSplitter().headByWidth(value.substring(displayPos), getInnerWidth(), Style.EMPTY);
         final int viewCursorPos = cursorPos - displayPos;
-        final int clampedViewHighlightPos = Mth.clamp(highlightPos - displayPos, 0, viewText.length());
+        final int clampedViewHighlightPos = Math.clamp(highlightPos - displayPos, 0, viewText.length());
 
         final boolean cursorInRange = viewCursorPos >= 0 && viewCursorPos <= viewText.length();
         final boolean cursorVisible =
-                isFocused() && (((Util.getMillis() - focusedTime) / 500) & 1) == 0 && cursorInRange;
+                isFocused() && canChangeValue && (((Util.getMillis() - focusedTime) / 500) & 1) == 0 && cursorInRange;
 
         final int baseX = textX;
         final int baseY = textY;
@@ -217,7 +220,7 @@ public abstract class MixinEditBox extends AbstractWidget {
             gr.pose().popMatrix();
         }
 
-        if (hint != null && viewText.isEmpty() && !isFocused()) {
+        if (hint != null && viewText.isEmpty() && !(isFocused() && canChangeValue)) {
             gr.text(font, hint, baseX, baseY, color);
         }
 
@@ -257,7 +260,7 @@ public abstract class MixinEditBox extends AbstractWidget {
             ScreenRectangle scissorArea = MuiModApi.get().peekScissorStack(gr);
             MuiModApi.get().submitGuiElementRenderState(gr,
                     new GradientRectangleRenderState(
-                            RenderPipelines.GUI,
+                            GuiPipeline.DEFAULT,
                             TextureSetup.noTexture(),
                             new Matrix3x2f(gr.pose()),
                             startX, baseY - 1, endX, baseY + 10,
@@ -269,7 +272,7 @@ public abstract class MixinEditBox extends AbstractWidget {
                 ScreenRectangle scissorArea = MuiModApi.get().peekScissorStack(gr);
                 MuiModApi.get().submitGuiElementRenderState(gr,
                         new GradientRectangleRenderState(
-                                RenderPipelines.GUI,
+                                GuiPipeline.DEFAULT,
                                 TextureSetup.noTexture(),
                                 new Matrix3x2f(gr.pose()),
                                 cursorX - 0.5f, baseY - 1, cursorX + 0.5f, baseY + 10,
@@ -285,6 +288,10 @@ public abstract class MixinEditBox extends AbstractWidget {
         }
         if (isHovered()) {
             gr.requestCursor(isEditable ? CursorTypes.IBEAM : CursorTypes.NOT_ALLOWED);
+        }
+        if (preeditOverlay == null && ((EditBox) (Object) this).canConsumeInput()) {
+            Minecraft.getInstance().textInputManager().setTextInputArea(
+                    (int) cursorX, textY, (int) cursorX + 1, textY + font.lineHeight + 1);
         }
         if (preeditOverlay != null) {
             preeditOverlay.updateInputPosition((int) cursorX, textY);

@@ -4,8 +4,12 @@
 
 ## Unreleased
 
-- Add Fabric compatibility for affected Polydium 1.4.x builds and use upstream support when available.
-- Fix reload-overlay completion ordering without resetting the newer input-passthrough behavior.
+- Preserve item information through Fabric's new widget tooltip path, restoring adaptive border colors and preventing tooltip context from leaking between widgets.
+
+- Port Minecraft 26.4 to `master`; maintain Minecraft 26.3 on the separate `26.3` branch.
+- Adapt GUI extraction, mouse and keyboard input, multiline tooltip titles, texture registration, and text rendering, including the new transparency passes.
+- Update post-effect shaders and NeoForge production access rules for OpenGL. Keep NeoForge's native Vulkan pipeline cleanup when it already includes the fix.
+- Add version-aware Fabric compatibility for affected Polydium 1.4.x builds. Repair reload-overlay completion where needed and use the upstream path when native support is present.
 
 ## ModernUI Lumen 3.13.0.13
 

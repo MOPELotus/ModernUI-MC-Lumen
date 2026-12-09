@@ -66,6 +66,19 @@ public final class UIManagerForge extends UIManager implements LifecycleOwner {
                     Component.class, int.class, int.class, boolean.class);*/
     public static final Field BY_PATH =
             ObfuscationReflectionHelper.findField(TextureManager.class, "byPath");
+    private static final Field ENTRY_CURRENT = textureEntryField("current");
+    private static final Field ENTRY_PROVIDER = textureEntryField("provider");
+
+    private static Field textureEntryField(String name) {
+        try {
+            Class<?> entry = Class.forName(TextureManager.class.getName() + "$Entry", false,
+                    TextureManager.class.getClassLoader());
+            return ObfuscationReflectionHelper.findField(entry, name);
+        } catch (ClassNotFoundException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
     public static final Field TEXTURES_BY_NAME =
             ObfuscationReflectionHelper.findField(TextureAtlas.class, "texturesByName");
     /*public static final Field MAIN_IMAGE =
@@ -77,7 +90,7 @@ public final class UIManagerForge extends UIManager implements LifecycleOwner {
 
     // captured tooltip style from MixinGuiGraphics
     public static Identifier sTooltipStyle;
-    public static boolean sTooltipExtraSpaceAfterFirstLine;
+    public static int sTooltipExtraSpaceAfterFirstLine;
 
     private UIManagerForge() {
         super();
@@ -162,69 +175,66 @@ public final class UIManagerForge extends UIManager implements LifecycleOwner {
     @Override
     public void dump(@NotNull PrintWriter pw, boolean fragments) {
         super.dump(pw, fragments);
-        Map<Identifier, AbstractTexture> textureMap = null;
+        Map<Identifier, ?> textureMap;
         try {
-            textureMap = (Map<Identifier, AbstractTexture>) BY_PATH.get(minecraft.getTextureManager());
-        } catch (Exception ignored) {
+            textureMap = (Map<Identifier, ?>) BY_PATH.get(minecraft.getTextureManager());
+        } catch (ReflectiveOperationException e) {
+            pw.println("Minecraft's TextureManager: unavailable (" + e + ")");
+            return;
         }
-        if (textureMap != null) {
-            long gpuSize = 0;
-            long cpuSize = 0;
-            int dynamicTextures = 0;
-            int textureAtlases = 0;
-            int atlasSprites = 0;
-            for (var texture : textureMap.values()) {
-                try {
-                    var tex = texture.getTexture();
-                    long width = tex.getWidth(0);
-                    long height = tex.getHeight(0);
-                    int mipLevels = tex.getMipLevels();
-                    int bpp = tex.getFormat().blockSize();
-                    long size = width * height * bpp;
-                    if (mipLevels > 1) {
-                        size = ((size - (size >> (mipLevels << 1))) << 2) / 3;
-                    }
-                    gpuSize += size;
-                } catch (Exception ignored) {
+        long gpuSize = 0;
+        int externalTextures = 0;
+        int unavailable = 0;
+        var seenGpu = java.util.Collections.newSetFromMap(
+                new java.util.IdentityHashMap<com.mojang.renderpearl.api.textures.GpuTexture, Boolean>());
+        for (var entry : textureMap.values()) {
+            try {
+                // 26.4 stores Entry<resources, handle>, not the handle itself.
+                if (ENTRY_PROVIDER.get(entry) instanceof ExternalTextureProvider) externalTextures++;
+                TextureHandle handle = (TextureHandle) ENTRY_CURRENT.get(entry);
+                if (handle == null) continue;
+                var texture = handle.textureView().texture();
+                if (!seenGpu.add(texture)) continue;
+                for (int mip = 0; mip < texture.getMipLevels(); mip++) {
+                    gpuSize += (long) texture.getWidth(mip) * texture.getHeight(mip)
+                            * texture.getDepthOrLayers() * texture.getFormat().blockSize();
                 }
-
-                if (texture instanceof DynamicTexture dynamicTexture) {
-                    var image = dynamicTexture.getPixels();
-                    try {
-                        if (image != null && image.getPointer() != 0) {
-                            cpuSize += (long) image.getWidth() * image.getHeight() * image.format().components();
-                        }
-                    } catch (Exception ignored) {
-                    }
-                    dynamicTextures++;
-                }
-                if (texture instanceof TextureAtlas textureAtlas) {
-                    try {
-                        Map<Identifier, TextureAtlasSprite> textures =
-                                (Map<Identifier, TextureAtlasSprite>) TEXTURES_BY_NAME.get(textureAtlas);
-                        for (var sprite : textures.values()) {
-                            for (var image : sprite.contents().byMipLevel) {
-                                if (image != null && image.getPointer() != 0) {
-                                    cpuSize += (long) image.getWidth() * image.getHeight() * image.format()
-                                            .components();
-                                }
-                            }
-                            atlasSprites++;
-                        }
-                        atlasSprites += textures.size();
-                    } catch (Exception ignored) {
-                    }
-                    textureAtlases++;
-                }
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                // A lazy external atlas may not have allocated a view yet.
+                unavailable++;
             }
-            pw.print("Minecraft's TextureManager: ");
-            pw.print("Textures=" + textureMap.size());
-            pw.print(", DynamicTextures=" + dynamicTextures);
-            pw.print(", Atlases=" + textureAtlases);
-            pw.print(", Sprites=" + atlasSprites);
-            pw.print(", GPUMemory=" + TextUtils.binaryCompact(gpuSize) + " (" + gpuSize + " bytes)");
-            pw.println(", CPUMemory=" + TextUtils.binaryCompact(cpuSize) + " (" + cpuSize + " bytes)");
         }
+
+        // Atlas ownership moved out of TextureManager. Enumerate the real atlas
+        // manager instead of expecting a TextureAtlas among Entry handles.
+        long[] cpuSize = {0};
+        int[] textureAtlases = {0}, atlasSprites = {0};
+        var seenImages = java.util.Collections.newSetFromMap(
+                new java.util.IdentityHashMap<com.mojang.blaze3d.platform.NativeImage, Boolean>());
+        minecraft.getAtlasManager().forEach((id, atlas) -> {
+            textureAtlases[0]++;
+            try {
+                var sprites = (Map<Identifier, TextureAtlasSprite>) TEXTURES_BY_NAME.get(atlas);
+                atlasSprites[0] += sprites.size();
+                for (var sprite : sprites.values()) {
+                    for (var image : sprite.contents().byMipLevel) {
+                        if (image != null && seenImages.add(image) && image.getPointer() != 0) {
+                            cpuSize[0] += (long) image.getWidth() * image.getHeight() * image.format().components();
+                        }
+                    }
+                }
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+            }
+        });
+        pw.print("Minecraft's TextureManager: ");
+        pw.print("Textures=" + textureMap.size());
+        pw.print(", ExternalTextures=" + externalTextures);
+        pw.print(", UninitializedOrUnavailable=" + unavailable);
+        pw.print(", Atlases=" + textureAtlases[0]);
+        pw.print(", Sprites=" + atlasSprites[0]);
+        pw.print(", GPUMemory=" + TextUtils.binaryCompact(gpuSize) + " (" + gpuSize + " bytes)");
+        // Dynamic 2D uploads no longer retain NativeImage objects in 26.4.
+        pw.println(", AtlasCPUMemory=" + TextUtils.binaryCompact(cpuSize[0]) + " (" + cpuSize[0] + " bytes)");
     }
 
     @SubscribeEvent

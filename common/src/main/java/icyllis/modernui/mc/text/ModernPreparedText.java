@@ -18,7 +18,7 @@
 
 package icyllis.modernui.mc.text;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
@@ -32,10 +32,10 @@ import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
+
 import net.minecraft.client.renderer.state.gui.GlyphRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.ARGB;
 import org.joml.Matrix3x2f;
@@ -119,11 +119,11 @@ public class ModernPreparedText implements Font.PreparedText {
 
         final float baseline = top + TextLayout.sBaselineOffset;
 
-        AbstractTexture prevTexture = null;
+        TextureHandle prevTexture = null;
         int prevMode = -1;
-        RenderPipeline pipeline = null;
+        GuiPipeline pipeline = null;
 
-        AbstractTexture fontTexture = null;
+        TextureHandle fontTexture = null;
 
         Rect2f bounds = Rect2f.makeInfiniteInverted();
 
@@ -175,7 +175,7 @@ public class ModernPreparedText implements Font.PreparedText {
             final float w;
             final float h;
             final int mode;
-            final AbstractTexture texture;
+            final TextureHandle texture;
             boolean fakeItalic = false;
             int ascent = 0;
             boolean isBitmapFont = false;
@@ -231,11 +231,11 @@ public class ModernPreparedText implements Font.PreparedText {
                 if (!textRuns.isEmpty()) {
                     textRuns.getLast().glyphEnd = i;
                 }
-                textRuns.add(new TextRun(pipeline, texture.getTextureView(),
+                textRuns.add(new TextRun(pipeline, texture.textureView(),
                         // setup bilinear sampler for SDF text
                         mode == TextRenderType.MODE_SDF_FILL
                                 ? RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR)
-                                : texture.getSampler(),
+                                : texture.sampler(),
                         i, isColorEmoji, isBitmapFont,
                         preferredMode == TextRenderType.MODE_NORMAL));
             }
@@ -324,7 +324,7 @@ public class ModernPreparedText implements Font.PreparedText {
             // this is only used by CartographyTableScreen, emit as normal fills
             renderState.addGlyphToCurrentLayer(
                     new GradientRectangleRenderState(
-                            RenderPipelines.GUI,
+                            GuiPipeline.DEFAULT,
                             TextureSetup.noTexture(),
                             pose,
                             x - 1, top - 1,
@@ -372,7 +372,7 @@ public class ModernPreparedText implements Font.PreparedText {
      */
     static class TextRun {
 
-        public final RenderPipeline pipeline;
+        public final GuiPipeline pipeline;
         public final GpuTextureView textureView;
         public final GpuSampler sampler;
         public final int glyphStart;
@@ -381,7 +381,7 @@ public class ModernPreparedText implements Font.PreparedText {
         public final boolean isBitmapFont;
         public final boolean isDirectMask;
 
-        public TextRun(RenderPipeline pipeline, GpuTextureView textureView, GpuSampler sampler,
+        public TextRun(GuiPipeline pipeline, GpuTextureView textureView, GpuSampler sampler,
                        int glyphStart, boolean isColorEmoji, boolean isBitmapFont, boolean isDirectMask) {
             this.pipeline = pipeline;
             this.textureView = textureView;

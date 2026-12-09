@@ -18,13 +18,13 @@
 
 package icyllis.modernui.mc.text;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
+
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.joml.Matrix3x2fc;
 
@@ -99,8 +99,8 @@ public record TextEffectRenderState(
 
     @Nonnull
     @Override
-    public RenderPipeline pipeline() {
-        return RenderPipelines.GUI_TEXT;
+    public GuiPipeline pipeline() {
+        return GuiPipeline.TEXT;
     }
 
     @Nonnull

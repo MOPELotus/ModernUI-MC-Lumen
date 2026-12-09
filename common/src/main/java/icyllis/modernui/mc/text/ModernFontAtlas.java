@@ -39,13 +39,14 @@ import icyllis.modernui.mc.ModernUIMod;
 import icyllis.modernui.mc.NativeVulkanIntegration;
 import icyllis.modernui.text.TextUtils;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.Dumpable;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nonnull;
 import javax.annotation.WillNotClose;
-import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
@@ -74,7 +75,40 @@ import static org.lwjgl.opengl.GL33C.*;
  */
 //TODO handle too many glyphs?
 @RenderThread
-public class ModernFontAtlas extends AbstractTexture implements Dumpable {
+public class ModernFontAtlas implements TextureHandle, AutoCloseable, ExternalTextureProvider.Dumper {
+
+    private GpuTexture texture;
+    private GpuTextureView textureView;
+    // Borrowed from Minecraft's global sampler cache.
+    private GpuSampler sampler;
+
+    @Override
+    public GpuTextureView textureView() {
+        if (textureView == null) throw new IllegalStateException("Font atlas is not initialized");
+        return textureView;
+    }
+
+    @Override
+    public GpuSampler sampler() {
+        return sampler;
+    }
+
+    private GpuTexture getTexture() {
+        if (texture == null) throw new IllegalStateException("Font atlas is not initialized");
+        return texture;
+    }
+
+    @Override
+    public void close() {
+        if (textureView != null) {
+            textureView.close();
+            textureView = null;
+        }
+        if (texture != null) {
+            texture.close();
+            texture = null;
+        }
+    }
 
     // max texture size is 1024 at least
     // we compact texture at 1/4 max area
@@ -438,7 +472,7 @@ public class ModernFontAtlas extends AbstractTexture implements Dumpable {
     }
 
     @Override
-    public void dumpContents(@Nonnull Identifier selfId, @Nonnull Path dir) throws IOException {
+    public void dumpContents(@Nonnull Identifier selfId, @Nonnull Path dir) {
         GpuTexture texture = this.texture;
         if (texture == null)
             return;

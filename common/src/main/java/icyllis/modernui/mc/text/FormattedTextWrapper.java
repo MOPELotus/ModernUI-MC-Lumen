@@ -66,6 +66,6 @@ public class FormattedTextWrapper implements FormattedCharSequence {
         // do not reorder, transfer code points in logical order
         return mText.visit((style, text) ->
                 StringDecomposer.iterateFormatted(text, style, sink) ? Optional.empty()
-                        : FormattedText.STOP_ITERATION, Style.EMPTY).isEmpty();
+                        : FormattedText.STOP_ITERATION, Unit.INSTANCE, Style.EMPTY).isEmpty();
     }
 }

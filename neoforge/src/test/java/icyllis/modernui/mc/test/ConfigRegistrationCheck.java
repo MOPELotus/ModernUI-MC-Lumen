@@ -53,7 +53,7 @@ public final class ConfigRegistrationCheck {
             }
             require(validTypes(common, actual) && validTypes(client, actual), "Actual launched FML jar enum ABI mismatch");
         }
-        System.out.println("FML 12 LOCAL/CLIENT ABI, explicit " + variant + " filenames and NeoForge spec persistence verified; old COMMON rejected");
+        System.out.println("FML LOCAL/CLIENT ABI, explicit " + variant + " filenames and NeoForge spec persistence verified; old COMMON rejected");
     }
     private static boolean validTypes(ClassNode node, ClassNode type) {
         for (var method : node.methods) for (var instruction : method.instructions) if (instruction instanceof FieldInsnNode field

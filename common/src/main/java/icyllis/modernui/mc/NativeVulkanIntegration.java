@@ -147,7 +147,7 @@ public final class NativeVulkanIntegration {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VkPhysicalDeviceProperties properties = VkPhysicalDeviceProperties.calloc(stack);
             VK10.vkGetPhysicalDeviceProperties(physicalDevice, properties);
-            // VulkanInstance in 26.3 requests Vulkan 1.2, even on newer drivers.
+            // VulkanInstance in 26.4 requests Vulkan 1.2, even on newer drivers.
             apiVersion = Math.min(properties.apiVersion(), VK12.VK_API_VERSION_1_2);
         }
 
@@ -295,7 +295,7 @@ public final class NativeVulkanIntegration {
 
     public static void syncImageLayoutFromArc3D(GpuTexture vulkanTexture, @RawPtr VulkanImage arc3dVulkanImage) {
         int oldLayout = arc3dVulkanImage.getVulkanMutableState().getImageLayout();
-        // RenderPearl 26.3 binds sampled images in GENERAL (VulkanRenderPass).
+        // RenderPearl 26.4 binds sampled images in GENERAL (VulkanRenderPass).
         int newLayout = VK10.VK_IMAGE_LAYOUT_GENERAL;
         if (oldLayout == newLayout) {
             return;

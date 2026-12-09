@@ -62,11 +62,11 @@ public class SimpleScreen extends Screen implements MuiScreen {
     }
 
     @Override
-    public void extractBackground(@Nonnull GuiGraphicsExtractor gr, int mouseX, int mouseY, float deltaTick) {
+    public void extractBackground(@Nonnull GuiGraphicsExtractor gr) {
         ScreenCallback callback = getCallback();
         if (callback == null || callback.hasDefaultBackground()) {
             if (minecraft != null && minecraft.level == null) {
-                super.extractBackground(gr, mouseX, mouseY, deltaTick);
+                super.extractBackground(gr);
             } else {
                 BlurHandler.INSTANCE.drawScreenBackground(gr, 0, 0, this.width, this.height);
             }
@@ -74,9 +74,9 @@ public class SimpleScreen extends Screen implements MuiScreen {
     }
 
     @Override
-    public void extractRenderState(@Nonnull GuiGraphicsExtractor gr, int mouseX, int mouseY, float deltaTick) {
-        mHost.render(gr, mouseX, mouseY, deltaTick);
-        super.extractRenderState(gr, mouseX, mouseY, deltaTick);
+    public void extractRenderState(@Nonnull GuiGraphicsExtractor gr) {
+        mHost.render(gr, gr.mouseX(), gr.mouseY(), gr.partialTicks());
+        super.extractRenderState(gr);
     }
 
     @Override

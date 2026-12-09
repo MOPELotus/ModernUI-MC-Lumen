@@ -18,7 +18,7 @@
 
 package icyllis.modernui.mc;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import icyllis.modernui.graphics.MathUtil;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -36,7 +36,7 @@ import javax.annotation.Nullable;
  * @since 3.12
  */
 public record GradientRectangleRenderState(
-        @Nonnull RenderPipeline pipeline,
+        @Nonnull GuiPipeline pipeline,
         @Nonnull TextureSetup textureSetup,
         @Nonnull Matrix3x2fc pose,
         float left, float top, float right, float bottom,
@@ -51,7 +51,7 @@ public record GradientRectangleRenderState(
      * @param colorLR bottom-right color
      * @param colorLL bottom-left color
      */
-    public GradientRectangleRenderState(@Nonnull RenderPipeline pipeline,
+    public GradientRectangleRenderState(@Nonnull GuiPipeline pipeline,
                                         @Nonnull TextureSetup textureSetup,
                                         @Nonnull Matrix3x2fc pose,
                                         float left, float top, float right, float bottom,

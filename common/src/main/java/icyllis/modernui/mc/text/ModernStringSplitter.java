@@ -344,7 +344,7 @@ public final class ModernStringSplitter extends StringSplitter {
 
         final int breakIndex = breakText(layout, /*forwards*/true, width);
 
-        return text.visit(new FormattedText.StyledContentConsumer<Style>() {
+        return text.visitUnbounded(new FormattedText.StyledContentConsumer<Style>() {
             private int mStripIndex;
 
             @Nonnull
@@ -431,7 +431,7 @@ public final class ModernStringSplitter extends StringSplitter {
 
         final int breakIndex = breakText(layout, /*forwards*/true, width);
 
-        return text.visit(new FormattedText.StyledContentConsumer<FormattedText>() {
+        return text.visitUnbounded(new FormattedText.StyledContentConsumer<FormattedText>() {
             private final ComponentCollector mCollector = new ComponentCollector();
             private int mSegmentIndex;
 
@@ -703,7 +703,7 @@ public final class ModernStringSplitter extends StringSplitter {
             }
         }
         var visitor = new LineBreakVisitor();
-        text.visit(visitor, base);
+        text.visitWithoutResult(visitor, base);
         var remainder = visitor.mBreakPointOffset == Integer.MAX_VALUE
                 ? visitor.mCollector.getResult()
                 : visitor.mCollector.getResultOrEmpty();
@@ -842,13 +842,13 @@ public final class ModernStringSplitter extends StringSplitter {
 
         @Nonnull
         @Override
-        public <T> Optional<T> visit(@Nonnull FormattedText.ContentConsumer<T> consumer) {
+        public <T> Optional<T> visitUnbounded(@Nonnull FormattedText.ContentConsumer<T> consumer) {
             return consumer.accept(text);
         }
 
         @Nonnull
         @Override
-        public <T> Optional<T> visit(@Nonnull FormattedText.StyledContentConsumer<T> consumer, @Nonnull Style base) {
+        public <T> Optional<T> visitUnbounded(@Nonnull FormattedText.StyledContentConsumer<T> consumer, @Nonnull Style base) {
             return consumer.accept(style.applyTo(base), this.text);
         }
     }

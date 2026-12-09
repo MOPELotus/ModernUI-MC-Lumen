@@ -29,7 +29,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  current:
+    if: github.ref_type != 'tag' && (github.event_name != 'workflow_dispatch' || inputs.tag == '')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build and check the current branch for both loaders and font editions
+        run: |
+          set -euo pipefail
+          for edition in standard misans; do
+            bash ./gradlew --no-daemon build -Pfont_variant="$edition" -Penabled_platforms=fabric,neoforge
+          done
+
   plan:
+    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}

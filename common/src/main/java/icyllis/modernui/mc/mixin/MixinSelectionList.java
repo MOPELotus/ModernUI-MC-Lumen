@@ -75,7 +75,7 @@ public abstract class MixinSelectionList extends AbstractContainerWidget impleme
     }
 
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"))
-    private void preRender(GuiGraphicsExtractor gr, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+    private void preRender(GuiGraphicsExtractor gr, CallbackInfo ci) {
         if (modernUI_MC$scrollController == null) {
             modernUI_MC$scrollController = new ScrollController(this);
             modernUI_MC$skipAnimationTo(scrollAmount());
@@ -84,7 +84,7 @@ public abstract class MixinSelectionList extends AbstractContainerWidget impleme
     }
 
     /*@Inject(method = "extractWidgetRenderState", at = @At(value = "INVOKE", shift = At.Shift.BEFORE, target = "Lnet/minecraft/client/gui/components/AbstractSelectionList;extractListBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
-    private void preRenderHeader(@Nonnull GuiGraphicsExtractor gr, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+    private void preRenderHeader(@Nonnull GuiGraphicsExtractor gr, CallbackInfo ci) {
         gr.pose().pushMatrix();
         gr.pose().translate(0,
                 ((int) (((int) scrollAmount() - scrollAmount()) * (float) minecraft.getWindow().getGuiScale())) / (float) minecraft.getWindow().getGuiScale());
@@ -96,15 +96,15 @@ public abstract class MixinSelectionList extends AbstractContainerWidget impleme
         gr.pose().popMatrix();
     }*/
 
-    @Inject(method = "extractWidgetRenderState", at = @At(value = "INVOKE", shift = At.Shift.BEFORE, target = "Lnet/minecraft/client/gui/components/AbstractSelectionList;extractListItems(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
-    private void preRenderList(@Nonnull GuiGraphicsExtractor gr, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+    @Inject(method = "extractWidgetRenderState", at = @At(value = "INVOKE", shift = At.Shift.BEFORE, target = "Lnet/minecraft/client/gui/components/AbstractSelectionList;extractListItems(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+    private void preRenderList(@Nonnull GuiGraphicsExtractor gr, CallbackInfo ci) {
         gr.pose().pushMatrix();
         gr.pose().translate(0,
                 ((int) (((int) scrollAmount() - scrollAmount()) * (float) minecraft.getWindow().getGuiScale())) / (float) minecraft.getWindow().getGuiScale());
     }
 
-    @Inject(method = "extractWidgetRenderState", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lnet/minecraft/client/gui/components/AbstractSelectionList;extractListItems(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
-    private void postRenderList(@Nonnull GuiGraphicsExtractor gr, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+    @Inject(method = "extractWidgetRenderState", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lnet/minecraft/client/gui/components/AbstractSelectionList;extractListItems(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+    private void postRenderList(@Nonnull GuiGraphicsExtractor gr, CallbackInfo ci) {
         gr.pose().popMatrix();
     }
 

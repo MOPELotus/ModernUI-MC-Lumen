@@ -35,7 +35,8 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.font.FontManager;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.MipmapGenerator;
 import net.minecraft.client.renderer.texture.MipmapStrategy;
 import net.minecraft.resources.Identifier;
@@ -332,8 +333,8 @@ public class GlyphManager {
             if (mFontAtlas == null) {
                 // we use mipmapping and SDF, so 2px width border around it
                 mFontAtlas = new ModernFontAtlas(Engine.MASK_FORMAT_A8, GLYPH_BORDER, true);
-                Minecraft.getInstance().getTextureManager().register(
-                        FONT_SHEET, mFontAtlas
+                Minecraft.getInstance().getTextureManager().registerProvider(
+                        FONT_SHEET, new ExternalTextureProvider(mFontAtlas, mFontAtlas)
                 );
             }
             ModernBakedGlyph glyph = mFontAtlas.getGlyph(key);
@@ -352,8 +353,8 @@ public class GlyphManager {
             if (mEmojiAtlas == null) {
                 // we assume emoji images have a border, and no additional border
                 mEmojiAtlas = new ModernFontAtlas(Engine.MASK_FORMAT_ARGB, 0, true);
-                Minecraft.getInstance().getTextureManager().register(
-                        EMOJI_SHEET, mEmojiAtlas
+                Minecraft.getInstance().getTextureManager().registerProvider(
+                        EMOJI_SHEET, new ExternalTextureProvider(mEmojiAtlas, mEmojiAtlas)
                 );
             }
             ModernBakedGlyph glyph = mEmojiAtlas.getGlyph(key);
@@ -375,8 +376,8 @@ public class GlyphManager {
                 long key = computeBitmapGlyphKey(bitmapFont, glyphId);
                 if (mBitmapAtlas == null) {
                     mBitmapAtlas = new ModernFontAtlas(Engine.MASK_FORMAT_ARGB, 0, false);
-                    Minecraft.getInstance().getTextureManager().register(
-                            BITMAP_SHEET, mBitmapAtlas
+                    Minecraft.getInstance().getTextureManager().registerProvider(
+                            BITMAP_SHEET, new ExternalTextureProvider(mBitmapAtlas, mBitmapAtlas)
                     );
                 }
                 ModernBakedGlyph glyph = mBitmapAtlas.getGlyph(key);
@@ -399,7 +400,7 @@ public class GlyphManager {
     }
 
     @RenderThread
-    public AbstractTexture getCurrentTexture(int maskFormat) {
+    public TextureHandle getCurrentTexture(int maskFormat) {
         if (maskFormat == Engine.MASK_FORMAT_A8) {
             return mFontAtlas;
         } else if (maskFormat == Engine.MASK_FORMAT_ARGB) {
@@ -408,16 +409,16 @@ public class GlyphManager {
         return null;
     }
 
-    public AbstractTexture getFontTexture() {
+    public TextureHandle getFontTexture() {
         return getCurrentTexture(Engine.MASK_FORMAT_A8);
     }
 
-    public AbstractTexture getEmojiTexture() {
+    public TextureHandle getEmojiTexture() {
         return getCurrentTexture(Engine.MASK_FORMAT_ARGB);
     }
 
     @RenderThread
-    public AbstractTexture getCurrentTexture(BitmapFont font) {
+    public TextureHandle getCurrentTexture(BitmapFont font) {
         if (font.nothingToDraw()) {
             return null;
         }

@@ -127,7 +127,7 @@ public class ScrollController {
     public void scrollTo(float target, int duration) {
         startTime = UIManager.getElapsedTime();
         startValue = currValue;
-        targetValue = Mth.clamp(target, 0, maxValue);
+        targetValue = Math.clamp(target, 0, maxValue);
         this.duration = duration;
     }
 
@@ -140,7 +140,7 @@ public class ScrollController {
         float lastTime = startTime;
         startTime = UIManager.getElapsedTime();
         startValue = currValue;
-        targetValue = Mth.clamp(target, 0, maxValue);
+        targetValue = Math.clamp(target, 0, maxValue);
         if (startValue == targetValue) {
             return false;
         }

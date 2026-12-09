@@ -4,17 +4,24 @@
 // Copyright (C) 2024 BloCamLimb.
 // Licensed under LGPL-3.0-or-later.
 
+#ifdef AFFECTED_BY_FOG_AND_LIGHT
 #include <minecraft:fog.glsl>
+#endif
 #include <minecraft:dynamictransforms.glsl>
+#include <minecraft:oit.glsl>
 
 uniform sampler2D Sampler0;
 
+#ifdef AFFECTED_BY_FOG_AND_LIGHT
 layout(location = 0) in float sphericalVertexDistance;
 layout(location = 1) in float cylindricalVertexDistance;
+#endif
 layout(location = 2) in vec4 vertexColor;
 layout(location = 3) in vec2 texCoord0;
 
+#ifndef OIT_ALPHA_ONLY
 layout(location = 0) out vec4 fragColor;
+#endif
 
 /*void main() {
     vec4 texColor = textureLod(Sampler0, texCoord0, 0.0);
@@ -49,5 +56,15 @@ void main() {
     vec4 color = vertexColor * ColorModulator;
     color.a *= 1.0 - clamp(dist / fwidth(dist) + 0.5, 0.0, 1.0);
     if (color.a < 0.01) discard;
-    fragColor = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
+    #ifdef OIT_ALPHA_ONLY
+    executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
+    #else
+    #ifdef AFFECTED_BY_FOG_AND_LIGHT
+    color = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
+    #endif
+    #ifdef OIT_ACCUMULATE
+    color = sampleColorForAccumulation(color);
+    #endif
+    fragColor = color;
+    #endif
 }

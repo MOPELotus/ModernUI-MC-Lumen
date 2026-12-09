@@ -209,8 +209,7 @@ public class ModernUIFabricClient extends ModernUIClient implements ClientModIni
         return super.onGetSelectedLocale();
     }
 
-    static class GuiScaleValueSet implements OptionInstance.IntRangeBase,
-            OptionInstance.SliderableOrCyclableValueSet<Integer> {
+    static class GuiScaleValueSet implements OptionInstance.IntRangeBase {
 
         @Override
         public int minInclusive() {
@@ -231,7 +230,7 @@ public class ModernUIFabricClient extends ModernUIClient implements ClientModIni
         @Nonnull
         @Override
         public Optional<Integer> validateValue(@Nonnull Integer value) {
-            return Optional.of(Mth.clamp(value, minInclusive(), maxInclusive()));
+            return Optional.of(Math.clamp(value, minInclusive(), maxInclusive()));
         }
 
         @Nonnull
@@ -245,17 +244,6 @@ public class ModernUIFabricClient extends ModernUIClient implements ClientModIni
                 return DataResult.error(() ->
                         "Value " + value + " outside of range [" + minInclusive() + ":" + max + "]", value);
             });
-        }
-
-        @Nonnull
-        @Override
-        public CycleButton.ValueListSupplier<Integer> valueListSupplier() {
-            return CycleButton.ValueListSupplier.create(IntStream.range(minInclusive(), maxInclusive() + 1).boxed().toList());
-        }
-
-        @Override
-        public boolean createCycleButton() {
-            return false;
         }
 
         @Override

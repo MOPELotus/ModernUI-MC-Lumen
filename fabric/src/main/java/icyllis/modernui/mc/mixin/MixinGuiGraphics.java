@@ -18,9 +18,14 @@
 
 package icyllis.modernui.mc.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import icyllis.modernui.mc.IModernGuiGraphics;
 import icyllis.modernui.mc.TooltipRenderer;
 import icyllis.modernui.mc.UIManager;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -64,33 +69,54 @@ public abstract class MixinGuiGraphics implements IModernGuiGraphics {
     protected abstract void setTooltipForNextFrameInternal(Font arg, List<ClientTooltipComponent> list, int m, int n,
                                                            ClientTooltipPositioner arg2,
                                                            @Nullable Identifier arg3, boolean replaceExisting,
-                                                           boolean extraSpaceAfterFirstLine);
+                                                           int extraSpaceAfterFirstLine);
 
-    @Inject(method = "setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V",
-            at = @At("HEAD"))
-    private void preRenderTooltip(Font font, ItemStack stack, int x, int y, CallbackInfo ci) {
-        modernUI_MC$tooltipStack = stack;
+    @WrapMethod(method = "setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V")
+    private void modernUI_MC$itemTooltip(Font font, ItemStack stack, int x, int y, Operation<Void> original) {
+        modernUI_MC$itemTooltip(font, stack, DefaultTooltipPositioner.INSTANCE, x, y,
+                () -> original.call(font, stack, x, y));
     }
 
-    @Inject(method = "setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V",
-            at = @At("TAIL"))
-    private void postRenderTooltip(Font font, ItemStack stack, int x, int y, CallbackInfo ci) {
-        modernUI_MC$tooltipStack = ItemStack.EMPTY;
+    @WrapMethod(method = "setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;" +
+            "Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;II)V")
+    private void modernUI_MC$positionedItemTooltip(Font font, ItemStack stack, ClientTooltipPositioner positioner,
+                                                  int x, int y, Operation<Void> original) {
+        modernUI_MC$itemTooltip(font, stack, positioner, x, y,
+                () -> original.call(font, stack, positioner, x, y));
+    }
+
+    @Unique
+    private void modernUI_MC$itemTooltip(Font font, ItemStack stack, ClientTooltipPositioner positioner,
+                                         int x, int y, Runnable original) {
+        ItemStack previous = modernUI_MC$tooltipStack;
+        modernUI_MC$tooltipStack = stack;
+        try {
+            if (TooltipRenderer.sTooltip && TooltipRenderer.sLineWrapping_FabricOnly) {
+                int[] titleLines = {0};
+                var components = modernUI_MC$transformComponents(font,
+                        Screen.getTooltipFromItem(Minecraft.getInstance(), stack), stack.getTooltipImage(), x, titleLines);
+                setTooltipForNextFrameInternal(font, components, x, y, positioner,
+                        stack.get(DataComponents.TOOLTIP_STYLE), false, titleLines[0]);
+            } else {
+                original.run();
+            }
+        } finally {
+            modernUI_MC$tooltipStack = previous;
+        }
     }
 
     @Inject(method = "setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;" +
-            "IILnet/minecraft/resources/Identifier;Z)V",
+            "IILnet/minecraft/resources/Identifier;)V",
             at = @At("HEAD"), cancellable = true)
     private void onRenderTooltip(Font font, List<Component> components, Optional<TooltipComponent> tooltipComponent,
-                                 int x, int y, @Nullable Identifier tooltipStyle,
-                                 boolean extraSpaceAfterFirstLine, CallbackInfo ci) {
+                                 int x, int y, @Nullable Identifier tooltipStyle, CallbackInfo ci) {
         if (TooltipRenderer.sTooltip && TooltipRenderer.sLineWrapping_FabricOnly) {
             if (!components.isEmpty()) {
                 var transformedComponents = modernUI_MC$transformComponents(
-                        font, components, tooltipComponent, x
+                        font, components, tooltipComponent, x, null
                 );
                 setTooltipForNextFrameInternal(font, transformedComponents,
-                        x, y, DefaultTooltipPositioner.INSTANCE, tooltipStyle, false, extraSpaceAfterFirstLine);
+                        x, y, DefaultTooltipPositioner.INSTANCE, tooltipStyle, false, 0);
                 ci.cancel();
             }
         }
@@ -100,7 +126,7 @@ public abstract class MixinGuiGraphics implements IModernGuiGraphics {
     @Unique
     private List<ClientTooltipComponent> modernUI_MC$transformComponents(
             Font font, List<Component> components, Optional<TooltipComponent> tooltipComponent,
-            int x) {
+            int x, @Nullable int[] titleLines) {
         List<ClientTooltipComponent> result = new ArrayList<>(components.size() + 1);
 
         int screenWidth = guiWidth();
@@ -131,6 +157,9 @@ public abstract class MixinGuiGraphics implements IModernGuiGraphics {
             } else {
                 result.add(ClientTooltipComponent.create(component.getVisualOrderText()));
             }
+            if (i == 0 && titleLines != null) {
+                titleLines[0] = result.size();
+            }
             if (i == 0 && tooltipComponent.isPresent()) {
                 result.add(ClientTooltipComponent.create(tooltipComponent.get()));
             }
@@ -141,23 +170,23 @@ public abstract class MixinGuiGraphics implements IModernGuiGraphics {
 
     @Inject(method = "setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;" +
             "IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;" +
-            "Lnet/minecraft/resources/Identifier;ZZ)V",
+            "Lnet/minecraft/resources/Identifier;ZI)V",
             at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;" +
                     "deferredTooltip:Ljava/lang/Runnable;",
                     opcode = Opcodes.PUTFIELD))
     private void onRenderTooltipInternal(Font arg, List<ClientTooltipComponent> list, int m, int n,
                                          ClientTooltipPositioner arg2,
                                          @Nullable Identifier arg3, boolean replaceExisting,
-                                         boolean extraSpaceAfterFirstLine, CallbackInfo ci) {
+                                         int extraSpaceAfterFirstLine, CallbackInfo ci) {
         modernUI_MC$deferredTooltipStack = modernUI_MC$tooltipStack;
     }
 
     @Inject(method = "tooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;" +
             "IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;" +
-            "Lnet/minecraft/resources/Identifier;Z)V", at = @At("HEAD"), cancellable = true)
+            "Lnet/minecraft/resources/Identifier;I)V", at = @At("HEAD"), cancellable = true)
     private void onRenderTooltip(Font font, List<ClientTooltipComponent> components,
                                  int x, int y, ClientTooltipPositioner positioner,
-                                 @Nullable Identifier tooltipStyle, boolean extraSpaceAfterFirstLine,
+                                 @Nullable Identifier tooltipStyle, int extraSpaceAfterFirstLine,
                                  CallbackInfo ci) {
         ItemStack capturedTooltipStack = modernUI_MC$deferredTooltipStack;
         modernUI_MC$deferredTooltipStack = ItemStack.EMPTY;
@@ -170,6 +199,12 @@ public abstract class MixinGuiGraphics implements IModernGuiGraphics {
                 ci.cancel();
             }
         }
+    }
+
+    @Nonnull
+    @Override
+    public ItemStack modernUI_MC$getTooltipStack() {
+        return modernUI_MC$tooltipStack;
     }
 
     @Override

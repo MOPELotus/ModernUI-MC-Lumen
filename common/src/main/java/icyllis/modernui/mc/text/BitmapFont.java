@@ -36,7 +36,8 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.font.providers.BitmapProvider;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureResources;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jetbrains.annotations.Unmodifiable;
@@ -89,7 +90,7 @@ public class BitmapFont implements Font, AutoCloseable {
 
     // used if mSpriteWidth or mSpriteHeight > MAX_ATLAS_DIMENSION
     @RawPtr
-    private DynamicTexture mTexture; // lazy init
+    private TextureResources mTexture; // lazy init
     private Int2ObjectOpenHashMap<ModernBakedGlyph> mBakedGlyphs;
 
     private final int mAscent;  // positive
@@ -231,8 +232,11 @@ public class BitmapFont implements Font, AutoCloseable {
             wrap.setPixels(mBitmap, 0, 0, 0, 0,
                     mBitmap.getWidth(), mBitmap.getHeight());
         }
-        mTexture = new DynamicTexture(mName::toString, nativeImage); // transfer ownership
-        Minecraft.getInstance().getTextureManager().register(mTextureName, mTexture);
+        try (nativeImage) {
+            mTexture = TextureResources.from2dImage(mName::toString, nativeImage);
+        }
+        Minecraft.getInstance().getTextureManager().registerProvider(
+                mTextureName, new ExternalTextureProvider(mTexture));
         /*ImmediateContext context = Core.requireImmediateContext();
         ImageDesc desc = context.getCaps().getDefaultColorImageDesc(
                 Engine.ImageType.k2D,
@@ -394,7 +398,7 @@ public class BitmapFont implements Font, AutoCloseable {
     /**
      * Called by {@link GlyphManager} to fetch the dedicated texture info.
      */
-    public DynamicTexture getCurrentTexture() {
+    public TextureResources getCurrentTexture() {
         return mTexture;
     }
 
@@ -536,6 +540,7 @@ public class BitmapFont implements Font, AutoCloseable {
         }
         if (mTexture != null) {
             mTexture.close();
+            mTexture = null;
             Minecraft.getInstance().getTextureManager().release(mTextureName);
         }
     }

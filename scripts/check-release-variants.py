@@ -58,10 +58,10 @@ for loader in loaders:
             else:
                 path = 'META-INF/neoforge.mods.toml' if loader == 'neoforge' else 'META-INF/mods.toml'
                 document = tomllib.loads(jar.read(path).decode())
-                if loader == 'neoforge' and mc == '26.3':
-                    assert document['loaderVersion'] == '[12,)', name
+                if loader == 'neoforge' and mc in ('26.3', '26.4'):
+                    assert document['loaderVersion'] == ('[13,)' if mc == '26.4' else '[12,)'), name
                     dependencies = document['dependencies']['modernui']
-                    assert any(d['modId'] == 'neoforge' and d['versionRange'] == '[26.3.0.101,)'
+                    assert any(d['modId'] == 'neoforge' and d['versionRange'] == ('[26.4.0.0-beta,)' if mc == '26.4' else '[26.3.0.101,)')
                                for d in dependencies), name
                 meta = document['mods'][0]
                 ident, actual_version, display = meta['modId'], meta['version'], meta['displayName']

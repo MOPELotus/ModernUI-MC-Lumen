@@ -186,7 +186,7 @@
       }
     },
     {
-      "branch": "master",
+      "branch": "26.3",
       "ref": "031814da8ed5eb08bce9d8cdb68ef149afe0e0df",
       "minecraft": "26.3",
       "game_versions": [

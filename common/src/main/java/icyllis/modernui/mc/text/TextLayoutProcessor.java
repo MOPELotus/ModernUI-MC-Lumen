@@ -460,7 +460,7 @@ public class TextLayoutProcessor {
     @Nonnull
     public TextLayout createTextLayout(@Nonnull FormattedText text, @Nonnull Style style,
                                        int resLevel, int computeFlags) {
-        text.visit(mContentBuilder, style);
+        text.visitWithoutResult(mContentBuilder, style);
         TextLayout layout = createNewLayout(resLevel, computeFlags);
         if (DEBUG) {
             ModernUIMod.LOGGER.info(TextLayoutEngine.MARKER, "Performed Text Layout: {}, {}, {}",

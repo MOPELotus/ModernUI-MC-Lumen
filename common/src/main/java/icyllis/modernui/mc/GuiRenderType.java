@@ -22,7 +22,8 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import org.jetbrains.annotations.ApiStatus;
@@ -33,7 +34,7 @@ import org.jetbrains.annotations.ApiStatus;
 @ApiStatus.Internal
 public abstract class GuiRenderType {
 
-    public static final RenderPipeline PIPELINE_TOOLTIP = RenderPipeline.builder()
+    public static final GuiPipeline PIPELINE_TOOLTIP = GuiPipeline.of(() -> RenderPipeline.builder()
             .withLocation(ModernUIMod.location("pipeline/modern_tooltip"))
             .withVertexShader(ModernUIMod.location("core/rendertype_modern_tooltip"))
             .withFragmentShader(ModernUIMod.location("core/rendertype_modern_tooltip"))
@@ -45,7 +46,7 @@ public abstract class GuiRenderType {
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .build();
+            .build());
 
     /*public static final ShaderProgram SHADER_TOOLTIP = new ShaderProgram(
             ModernUIMod.location("core/rendertype_modern_tooltip"),

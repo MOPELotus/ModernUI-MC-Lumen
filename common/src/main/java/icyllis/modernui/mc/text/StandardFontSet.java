@@ -139,7 +139,7 @@ public class StandardFontSet extends FontSet {
                                     TextRenderType.getOrCreate(textureName, net.minecraft.client.gui.Font.DisplayMode.POLYGON_OFFSET, true),
                                     TextRenderType.getPipelineForGui(TextRenderType.MODE_NORMAL, true)
                             ),
-                            GlyphManager.getInstance().getCurrentTexture(bitmapFont).getTextureView(),
+                            GlyphManager.getInstance().getCurrentTexture(bitmapFont).textureView(),
                             glyph.u1,
                             glyph.u2,
                             glyph.v1,
@@ -194,7 +194,7 @@ public class StandardFontSet extends FontSet {
                                         TextRenderType.getOrCreate(GlyphManager.FONT_SHEET, net.minecraft.client.gui.Font.DisplayMode.POLYGON_OFFSET, true),
                                         TextRenderType.getPipelineForGui(TextRenderType.MODE_NORMAL, true)
                                 ),
-                                GlyphManager.getInstance().getFontTexture().getTextureView(),
+                                GlyphManager.getInstance().getFontTexture().textureView(),
                                 glyph.u1,
                                 glyph.u2,
                                 glyph.v1,

@@ -18,28 +18,26 @@
 
 package icyllis.modernui.mc.text;
 
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.CompareOp;
-import com.mojang.renderpearl.api.pipeline.UniformType;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.variant.TextRenderPipelineVariant;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import icyllis.modernui.mc.ModernUIMod;
 import icyllis.modernui.mc.MuiModApi;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nonnull;
 import java.util.HashMap;
-import java.util.Optional;
 
 /**
  * Fast and modern text render type.
@@ -58,62 +56,62 @@ public abstract class TextRenderType {
      */
     public static final int MODE_UNIFORM_SCALE = 4; // <- must be power of 2
 
-    public static final RenderPipeline.Snippet PIPELINE_SNIPPET = RenderPipeline.builder()
-            .withVertexShader(Identifier.withDefaultNamespace("core/text"))
-            .withFragmentShader(ModernUIMod.location("core/rendertype_modern_text_normal"))
-            .withBindGroupLayout(BindGroupLayout.builder()
-                    .withUniform("Fog", UniformType.UNIFORM_BUFFER)
-                    .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
-                    .withUniform("Projection", UniformType.UNIFORM_BUFFER)
-                    .withUniform("Sampler0", UniformType.COMBINED_IMAGE_SAMPLER)
-                    .withUniform("Sampler2", UniformType.COMBINED_IMAGE_SAMPLER)
-                    .build())
-            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
-            .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .buildSnippet();
+    public static final RenderPipeline PIPELINE_NORMAL = worldPipeline(MODE_NORMAL, null);
+    public static final RenderPipeline PIPELINE_SDF_FILL = worldPipeline(MODE_SDF_FILL, null);
+    public static final RenderPipeline PIPELINE_SDF_STROKE = worldPipeline(MODE_SDF_STROKE, null);
+    public static final RenderPipeline PIPELINE_GUI_NORMAL = customPipeline(
+            TextRenderPipelineVariant.GUI, MODE_NORMAL, null);
+    public static final RenderPipeline PIPELINE_GUI_SDF = customPipeline(
+            TextRenderPipelineVariant.GUI, MODE_SDF_FILL, null);
 
-    public static final RenderPipeline PIPELINE_NORMAL = RenderPipeline.builder(PIPELINE_SNIPPET)
-            .withLocation(ModernUIMod.location("pipeline/modern_text_normal"))
-            .withDepthStencilState(DepthStencilState.DEFAULT)
-            .build();
+    // A GUI pipeline owns a stable sorting key. Reuse it across glyph runs and frames.
+    private static final GuiPipeline GUI_NORMAL = GuiPipeline.of(() -> PIPELINE_GUI_NORMAL);
+    private static final GuiPipeline GUI_SDF = GuiPipeline.of(() -> PIPELINE_GUI_SDF);
 
-    public static final RenderPipeline PIPELINE_GUI_NORMAL = RenderPipeline.builder(PIPELINE_SNIPPET)
-            .withLocation(ModernUIMod.location("pipeline/modern_text_gui_normal"))
-            .withDepthStencilState(Optional.empty())
-            .build();
+    private record PipelineKey(int mode, OitStage stage) {}
 
-    public static final RenderPipeline.Snippet PIPELINE_SDF_SNIPPET = RenderPipeline.builder()
-            .withVertexShader(Identifier.withDefaultNamespace("core/text"))
-            .withBindGroupLayout(BindGroupLayout.builder()
-                    .withUniform("Fog", UniformType.UNIFORM_BUFFER)
-                    .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
-                    .withUniform("Projection", UniformType.UNIFORM_BUFFER)
-                    .withUniform("Sampler0", UniformType.COMBINED_IMAGE_SAMPLER)
-                    .withUniform("Sampler2", UniformType.COMBINED_IMAGE_SAMPLER)
-                    .build())
-            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
-            .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .buildSnippet();
+    private static RenderPipeline worldPipeline(int mode, OitStage stage) {
+        return RenderPipelines.dynamicPipeline(new PipelineKey(mode, stage),
+                "modernui_text", key -> customPipeline(TextRenderPipelineVariant.WORLD,
+                        key.mode(), key.stage()));
+    }
 
-    public static final RenderPipeline PIPELINE_SDF_FILL = RenderPipeline.builder(PIPELINE_SDF_SNIPPET)
-            .withLocation(ModernUIMod.location("pipeline/modern_text_sdf_fill"))
-            .withFragmentShader(ModernUIMod.location("core/rendertype_modern_text_sdf_fill"))
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true, -1.0F, -10.0F))
-            .build();
+    private static RenderPipeline customPipeline(TextRenderPipelineVariant variant, int mode, OitStage stage) {
+        RenderPipeline base = RenderPipelines.text(new RenderPipelines.TextParameters(variant, stage));
+        String shader = switch (mode) {
+            case MODE_SDF_FILL -> "rendertype_modern_text_sdf_fill";
+            case MODE_SDF_STROKE -> "rendertype_modern_text_sdf_stroke";
+            default -> "rendertype_modern_text_normal";
+        };
+        String suffix = stage == null ? "default" : stage.name().toLowerCase(java.util.Locale.ROOT);
+        return new ModernTextPipeline(base,
+                ModernUIMod.location("pipeline/" + shader + "/" + variant.name().toLowerCase(java.util.Locale.ROOT) + "/" + suffix),
+                ModernUIMod.location("core/" + shader), mode != MODE_NORMAL && variant.affectedByFogAndLight());
+    }
 
-    public static final RenderPipeline PIPELINE_SDF_STROKE = RenderPipeline.builder(PIPELINE_SDF_SNIPPET)
-            .withLocation(ModernUIMod.location("pipeline/modern_text_sdf_stroke"))
-            .withFragmentShader(ModernUIMod.location("core/rendertype_modern_text_sdf_stroke"))
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true, -1.0F, -10.0F))
-            .build();
+    /** Keep Minecraft's exact OIT attachments, defines and bindings; replace only glyph sampling. */
+    private static final class ModernTextPipeline extends RenderPipeline {
+        private ModernTextPipeline(RenderPipeline base, Identifier location, Identifier fragment, boolean depthBias) {
+            super(location, shaders(base, fragment), base.getShaderDefines(), base.getBindGroupLayouts(),
+                    base.getColorTargetStates().toArray(ColorTargetState[]::new),
+                    biasedDepth(base.getDepthStencilState(), depthBias), base.getPolygonMode(), base.isCull(),
+                    base.getVertexFormatBindings().toArray(VertexFormat[]::new),
+                    base.getPrimitiveTopology(), base.pushConstantSize());
+        }
 
-    public static final RenderPipeline PIPELINE_GUI_SDF = RenderPipeline.builder(PIPELINE_SDF_SNIPPET)
-            .withLocation(ModernUIMod.location("pipeline/modern_text_gui_sdf"))
-            .withFragmentShader(ModernUIMod.location("core/rendertype_modern_text_sdf_fill"))
-            .withDepthStencilState(Optional.empty())
-            .build();
+        private static java.util.Map<ShaderType, Identifier> shaders(RenderPipeline base, Identifier fragment) {
+            var shaders = new java.util.EnumMap<ShaderType, Identifier>(ShaderType.class);
+            shaders.putAll(base.getShaders());
+            shaders.put(ShaderType.FRAGMENT, fragment);
+            return shaders;
+        }
+
+        private static DepthStencilState biasedDepth(DepthStencilState depth, boolean depthBias) {
+            return depthBias && depth != null
+                    ? new DepthStencilState(depth.depthTest(), depth.writeDepth(), -1.0F, -10.0F, depth.stencilTest())
+                    : depth;
+        }
+    }
 
     /*private static volatile RenderPipeline sCurrentPipelineSDFFill = PIPELINE_SDF_FILL;
     private static volatile RenderPipeline sCurrentPipelineSDFStroke = PIPELINE_SDF_STROKE;
@@ -311,19 +309,19 @@ public abstract class TextRenderType {
         };
     }
 
-    public static RenderPipeline getPipelineForGui(int mode, boolean isBitmapFont) {
+    public static GuiPipeline getPipelineForGui(int mode, boolean isBitmapFont) {
         return switch (mode) {
-            case MODE_SDF_FILL -> PIPELINE_GUI_SDF;
+            case MODE_SDF_FILL -> GUI_SDF;
             default -> isBitmapFont
-                    ? RenderPipelines.GUI_TEXT
-                    : PIPELINE_GUI_NORMAL;
+                    ? GuiPipeline.TEXT
+                    : GUI_NORMAL;
         };
     }
 
     @Nonnull
     private static RenderType makeNormalType(Identifier texture) {
         return MuiModApi.get().createRenderType("modern_text_normal",
-                RenderSetup.builder(PIPELINE_NORMAL)
+                RenderSetup.builder(stage -> worldPipeline(MODE_NORMAL, stage))
                         .withTexture("Sampler0", texture)
                         .useLightmap()
                         .sortOnUpload()
@@ -357,7 +355,7 @@ public abstract class TextRenderType {
             }
         });*/
         RenderType renderType = MuiModApi.get().createRenderType("modern_text_sdf_fill",
-                RenderSetup.builder(PIPELINE_SDF_FILL)
+                RenderSetup.builder(stage -> worldPipeline(MODE_SDF_FILL, stage))
                         .withTexture("Sampler0", texture, () -> RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR))
                         .useLightmap()
                         .sortOnUpload()
@@ -382,7 +380,7 @@ public abstract class TextRenderType {
             }
         });*/
         RenderType renderType = MuiModApi.get().createRenderType("modern_text_sdf_stroke",
-                RenderSetup.builder(PIPELINE_SDF_STROKE)
+                RenderSetup.builder(stage -> worldPipeline(MODE_SDF_STROKE, stage))
                         .withTexture("Sampler0", texture, () -> RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR))
                         .useLightmap()
                         .sortOnUpload()
@@ -397,7 +395,8 @@ public abstract class TextRenderType {
             //RenderSystem.setShaderTexture(0, texture);
         }, () -> VANILLA_STATES.forEach(RenderStateShard::clearRenderState));*/
         return MuiModApi.get().createRenderType("modern_text_vanilla",
-                RenderSetup.builder(RenderPipelines.TEXT)
+                RenderSetup.builder(stage -> RenderPipelines.text(
+                        new RenderPipelines.TextParameters(TextRenderPipelineVariant.WORLD, stage)))
                         .withTexture("Sampler0", texture)
                         .useLightmap()
                         .sortOnUpload()
@@ -411,7 +410,8 @@ public abstract class TextRenderType {
             //RenderSystem.setShaderTexture(0, texture);
         }, () -> SEE_THROUGH_STATES.forEach(RenderStateShard::clearRenderState));*/
         return MuiModApi.get().createRenderType("modern_text_see_through",
-                RenderSetup.builder(RenderPipelines.TEXT_SEE_THROUGH)
+                RenderSetup.builder(stage -> RenderPipelines.text(
+                        new RenderPipelines.TextParameters(TextRenderPipelineVariant.WORLD_SEE_THROUGH, stage)))
                         .withTexture("Sampler0", texture)
                         .useLightmap()
                         .sortOnUpload()
@@ -425,7 +425,8 @@ public abstract class TextRenderType {
             //RenderSystem.setShaderTexture(0, texture);
         }, () -> POLYGON_OFFSET_STATES.forEach(RenderStateShard::clearRenderState));*/
         return MuiModApi.get().createRenderType("modern_text_polygon_offset",
-                RenderSetup.builder(RenderPipelines.TEXT_POLYGON_OFFSET)
+                RenderSetup.builder(stage -> RenderPipelines.text(
+                        new RenderPipelines.TextParameters(TextRenderPipelineVariant.WORLD_POLYGON_OFFSET, stage)))
                         .withTexture("Sampler0", texture)
                         .useLightmap()
                         .sortOnUpload()

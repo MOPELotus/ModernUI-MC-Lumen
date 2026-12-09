@@ -33,7 +33,7 @@ def require(value, message):
 def load_plan():
     p = json.loads((ROOT / 'release/github-targets.json').read_text())
     require(p['schema'] == 1, 'unsupported plan schema')
-    require({t['branch'] for t in p['targets']} == {'1.21.1', '1.21.8', '1.21.9', '1.21.10', '1.21.11', '26.1', '26.2', 'master'}, 'wrong maintained branches')
+    require({t['branch'] for t in p['targets']} == {'1.21.1', '1.21.8', '1.21.9', '1.21.10', '1.21.11', '26.1', '26.2', '26.3'}, 'wrong branches for this pinned release')
     require(re.fullmatch(r'\d+\.\d+\.\d+\.\d+', p['version']), 'invalid version')
     require(len(p['targets']) == 8 and len({t['branch'] for t in p['targets']}) == 8, 'expected eight unique branches')
     require(len({t['minecraft'] for t in p['targets']}) == 8, 'duplicate game build')

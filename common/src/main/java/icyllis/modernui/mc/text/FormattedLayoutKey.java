@@ -29,6 +29,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.FormattedCharSink;
+import net.minecraft.util.Unit;
 
 import javax.annotation.Nonnull;
 import java.util.Arrays;
@@ -237,7 +238,7 @@ public class FormattedLayoutKey {
         @Nonnull
         public FormattedLayoutKey update(@Nonnull FormattedText text, @Nonnull Style style) {
             reset();
-            text.visit(mContentBuilder, style);
+            text.visit(mContentBuilder, Unit.INSTANCE, style);
             return this;
         }
 

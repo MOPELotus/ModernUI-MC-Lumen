@@ -18,7 +18,7 @@
 
 package icyllis.modernui.mc.text;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -38,7 +38,7 @@ import javax.annotation.Nullable;
  */
 public record TextRunRenderState(
         Matrix3x2fc pose,
-        RenderPipeline pipeline,
+        GuiPipeline pipeline,
         TextureSetup textureSetup,
         @Nullable ScreenRectangle scissorArea,
         float x, float top, int color, boolean dropShadow,

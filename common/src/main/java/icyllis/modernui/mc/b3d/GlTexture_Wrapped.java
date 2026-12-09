@@ -21,6 +21,8 @@ package icyllis.modernui.mc.b3d;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.backend.opengl.FrameBufferCache;
 import com.mojang.renderpearl.backend.opengl.GlConst;
+import com.mojang.renderpearl.backend.opengl.GlDevice;
+import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import com.mojang.renderpearl.backend.opengl.GlTexture;
 import com.mojang.renderpearl.frontend.FrontendGpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -29,7 +31,6 @@ import icyllis.arc3d.engine.Engine;
 
 import javax.annotation.Nonnull;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 
 // Wrap Arc3D GL texture in Blaze3D GL backend as a unique owner
 public class GlTexture_Wrapped extends GlTexture {
@@ -50,7 +51,7 @@ public class GlTexture_Wrapped extends GlTexture {
     public icyllis.arc3d.opengl.GLTexture source;
 
     public GlTexture_Wrapped(@Nonnull @SharedPtr icyllis.arc3d.opengl.GLTexture source) {
-        super(USAGE_COPY_SRC | USAGE_TEXTURE_BINDING |
+        super(backend(), USAGE_COPY_SRC | USAGE_TEXTURE_BINDING |
                         (source.isRenderable() ? USAGE_RENDER_ATTACHMENT : 0),
                 source.getLabel(),
                 source.getGLFormat() == GlConst.GL_RGBA8 ? GpuFormat.RGBA8_UNORM : GpuFormat.R8_UNORM,
@@ -81,14 +82,21 @@ public class GlTexture_Wrapped extends GlTexture {
     public void removeViews() {
     }
 
-    private static FrameBufferCache frameBufferCache() {
+    private static GlDevice backend() {
         try {
             Object backend = BACKEND_FIELD.get(RenderSystem.getDevice());
-            Method method = backend.getClass().getDeclaredMethod("frameBufferCache");
-            method.setAccessible(true);
-            return (FrameBufferCache) method.invoke(backend);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Failed to access Minecraft OpenGL framebuffer cache", e);
+            if (backend instanceof GlDevice device) return device;
+            throw new IllegalStateException("Minecraft is not using the native OpenGL backend");
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("Failed to access Minecraft OpenGL backend", e);
         }
+    }
+
+    public static GlStateManager stateManager() {
+        return backend().stateManager();
+    }
+
+    private static FrameBufferCache frameBufferCache() {
+        return backend().frameBufferCache();
     }
 }

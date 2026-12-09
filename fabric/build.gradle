@@ -49,7 +49,7 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     api "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
-    implementation "com.terraformersmc:modmenu:21.0.0-beta.1"
+    implementation "com.terraformersmc:modmenu:22.0.0-rc.1"
 
     implementation project(':common')
 

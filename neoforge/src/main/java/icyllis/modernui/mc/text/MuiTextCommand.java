@@ -40,7 +40,7 @@ public class MuiTextCommand {
         dispatcher.register(Commands.literal(ModernUI.ID)
                 .then(Commands.literal("text")
                         .then(Commands.literal("layout")
-                                .then(Commands.argument("message", ComponentArgument.textComponent(context))
+                                .then(Commands.argument("message", ComponentArgument.textComponent())
                                         .executes(ctx -> {
                                             layout(
                                                     ctx.getSource(),
@@ -52,7 +52,7 @@ public class MuiTextCommand {
                         )
                         .then(Commands.literal("splitLines")
                                 .then(Commands.argument("width", FloatArgumentType.floatArg(0))
-                                        .then(Commands.argument("message", ComponentArgument.textComponent(context))
+                                        .then(Commands.argument("message", ComponentArgument.textComponent())
                                                 .executes(ctx -> {
                                                     splitLines(
                                                             ctx.getSource(),
@@ -175,7 +175,7 @@ public class MuiTextCommand {
         int[] lineNum = {0};
         TextLayoutEngine.getInstance().getStringSplitter().computeLineBreaks(
                 component, width, Style.EMPTY, (line, notFirstLine) -> {
-                    String lineString = line.getString();
+                    String lineString = line.getString(Integer.MAX_VALUE);
                     int len = lineString.length();
                     b.append(Component.literal(
                                     String.format(
