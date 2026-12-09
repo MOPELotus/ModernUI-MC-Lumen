@@ -4,6 +4,8 @@
 
 ## 尚未发布
 
+## ModernUI Lumen 3.13.0.14
+
 - 修复 NeoForge 在 Linux/macOS 上可能选错 TinyFD 原生库的问题，避免打开文件选择器时因缺少平台原生库而失败。
 
 - 在 Fabric 新版控件 tooltip 路径中保留物品信息，恢复自适应边框颜色，并防止不同提示之间串用物品信息。

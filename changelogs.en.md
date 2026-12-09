@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## ModernUI Lumen 3.13.0.14
+
 - Fix NeoForge selecting the wrong TinyFD native library on Linux/macOS, which could prevent file dialogs from opening.
 
 - Preserve item information through Fabric's new widget tooltip path, restoring adaptive border colors and preventing tooltip context from leaking between widgets.
