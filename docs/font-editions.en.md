@@ -2,40 +2,39 @@
 
 # Standard and MiSans editions
 
-Download both editions from the [3.13.0.13 release](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.13). CurseForge carries the standard edition only.
+Download both editions from the [3.13.0.14 release](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14). CurseForge carries the standard edition only.
 
-Fabric and NeoForge for Minecraft 1.21.10 each provide two font editions. They share UI, marquee, tooltip and input adaptations, with different font policies.
+Both editions share the Minecraft adaptations and fixes. Each maintained build target produces standard and MiSans artifacts for Fabric / NeoForge; exact compatibility is defined by the selected branch's metadata.
 
-| Edition | Filename ending | In-game name |
+| Edition | JAR suffix | In-game name |
 | --- | --- | --- |
 | Standard | `-universal.jar` | ModernUI Lumen |
 | MiSans | `-universal-misans.jar` | ModernUI Lumen (MiSans) |
 
-Both use the `modernui` mod ID. **Install one edition at a time**, replacing the JAR when switching.
+Full filename: `ModernUI-Lumen-{Loader}-{Minecraft}-{LumenVersion}-universal[-misans].jar`. Both use mod ID `modernui`. Install one at a time and replace the JAR when switching.
 
 Starting with Lumen 3.13.0.11, both editions display color emoji in native TextView and Canvas text.
 
-## Font policies
+## Fonts and configuration
 
-Standard defaults to `Inter Frozen Medium`, with fallback including `Source Han Sans CN Medium` and system fonts. Installing MiSans is unnecessary. The Preferences Font page provides preferred-font, fallback-list and font-registration settings.
+Standard uses configurable default fonts with preferred-font selection, fallback and registration lists. MiSans uses a fixed MiSans family set, nine weight presets and a missing-font setup flow. After the user reads the license and chooses to download, it retrieves and verifies four official Xiaomi packages containing 28 font files. It supports retry and restart prompts and can reuse existing fonts.
 
-MiSans uses `MiSans` followed by `MiSans L3`, `MiSans Latin` and `MiSans TC`. It offers nine weight steps from 100 to 900, with 400 selecting Regular by default; 600 selects Demibold and 700 selects Semibold. MiSans L3 remains Regular.
+The editions use separate client settings: `config/ModernUI/client-standard.toml` and `config/ModernUI/client-misans.toml`.
 
-## MiSans installation and license
+`text.toml`, `common.toml` and bootstrap configuration are shared. Downloaded fonts live in `config/ModernUI/fonts`.
 
-Complete valid fonts are used directly. Missing fonts open setup, temporarily using Source Han Sans for instructions:
+## MiSans presets
 
-1. Select “查看 MiSans 许可协议” (View MiSans License Agreement) to open the [official Xiaomi page](https://hyperos.mi.com/font/zh/download/).
-2. Read the license, then explicitly select “下载” (Download) to accept and start downloading. No download starts before this action.
-3. The installer obtains 28 TTF files from the official MiSans, MiSans Latin, MiSans TC and MiSans L3 packages, and separately saves the license PDF and download record.
-4. Download and exit controls are disabled while downloading. Failure enables “重试下载” (Retry Download) and exit. Success enables “退出并手动重启” (Exit and Restart Manually); restart the client to load the fonts.
+MiSans offers nine presets from **100 to 900**, with **400 (Regular)** as the default. The main, Latin and TC families switch together; L3 remains Regular. Preset 600 is Demibold and 700 is Semibold. These are selection presets rather than the font files' original OS/2 weight values.
 
-MiSans is copyrighted by Xiaomi and governed by its Font License Agreement. The count of 28 font files excludes the PDF and download record.
+## Building
 
-## Configuration and building
+Use JDK 25 on `master` and the appropriate toolchain on other branches. Omitting the property builds standard; runtime configuration cannot change the artifact's edition.
 
-- Standard configuration: `config/ModernUI/client-standard.toml`.
-- MiSans configuration: `config/ModernUI/client-misans.toml`.
-- Font directory: `config/ModernUI/fonts`.
+```sh
+./gradlew clean build -Pfont_variant=standard
+# Collect the previous artifacts before cleaning.
+./gradlew clean build -Pfont_variant=misans
+```
 
-See [README](../README.md) for build commands, artifact locations and backend targets. Runtime acceptance continues per combination; a successful build does not establish acceptance of every feature.
+The unified GitHub workflow collects all 32 JARs in `github-release-complete-32`. Normal branch pushes do not publish a Release.

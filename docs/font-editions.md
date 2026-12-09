@@ -2,40 +2,39 @@
 
 # 普通版与 MiSans 版
 
-两种字体版均可从 [3.13.0.13 发布页](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.13)下载。CurseForge 只提供普通版。
+两种字体版均可从 [3.13.0.14 发布页](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14)下载。CurseForge 只提供普通版。
 
-Minecraft 1.21.10 的 Fabric 与 NeoForge 均提供两种字体版本。两版共享界面、走马灯、tooltip 和输入适配，字体策略不同。
+两版提供相同的 Minecraft 适配与修复；每个已维护的构建目标分别生成 Fabric / NeoForge 普通版和 MiSans 版。准确兼容范围以所选分支元数据为准。
 
-| 版本 | 文件名结尾 | 游戏内显示名 |
+| 字体版本 | JAR 后缀 | 游戏内名称 |
 | --- | --- | --- |
-| 普通版（standard） | `-universal.jar` | ModernUI Lumen |
+| 普通版 | `-universal.jar` | ModernUI Lumen |
 | MiSans 版 | `-universal-misans.jar` | ModernUI Lumen (MiSans) |
 
-两版模组 ID 都是 `modernui`，**每次只安装一版**；切换时替换原 JAR。
+完整文件名为 `ModernUI-Lumen-{Loader}-{Minecraft}-{LumenVersion}-universal[-misans].jar`。两版 ID 都是 `modernui`，每次只安装一版，切换时替换 JAR。
 
 从 Lumen 3.13.0.11 起，普通版和 MiSans 版都支持在原生 TextView 和 Canvas 中显示彩色 Emoji。
 
-## 字体策略
+## 字体和配置
 
-普通版默认首选 `Inter Frozen Medium`，回退包含 `Source Han Sans CN Medium`（思源黑体）和系统字体等，无需安装 MiSans。Preferences 的 Font 页可设置首选字体、回退列表和字体注册列表。
+普通版使用可配置的默认字体方案，支持选择首选字体及设置回退、注册列表。MiSans 版使用固定 MiSans 字体组合，提供 100–900 档位和缺失字体安装流程：用户阅读许可并主动下载后，从小米官方包获取、校验四套字体，共 28 个字体文件；支持失败重试和重启提示，已有字体可复用。
 
-MiSans 版首选 `MiSans`，回退依次为 `MiSans L3`、`MiSans Latin`、`MiSans TC`。提供 100–900 九个字重档位，默认 400 为 Regular；600 为 Demibold、700 为 Semibold。MiSans L3 固定使用 Regular。
+两版使用独立的客户端设置：`config/ModernUI/client-standard.toml` 和 `config/ModernUI/client-misans.toml`。
 
-## MiSans 安装与许可
+`text.toml`、`common.toml` 和 bootstrap 配置共用，下载字体位于 `config/ModernUI/fonts`。
 
-已有完整有效字体时直接使用。字体缺失时显示安装界面，临时使用思源黑体显示说明：
+## MiSans 档位
 
-1. 点击“查看 MiSans 许可协议”，打开[小米官方页面](https://hyperos.mi.com/font/zh/download/)。
-2. 阅读许可后明确点击“下载”，表示同意协议并开始下载；未点击时不会自动下载。
-3. 安装器从官方 MiSans、MiSans Latin、MiSans TC、MiSans L3 四套包获取 28 个 TTF 字体文件，并另存许可 PDF 和下载记录。
-4. 下载期间下载及退出按钮禁用；失败后可“重试下载”或退出。成功后点击“退出并手动重启”，重新启动客户端加载字体。
+MiSans 提供 **100–900** 九个由细到粗的预设，默认 **400（Regular）**。主字体、Latin 和 TC 同步切换；L3 固定 Regular。600 档为 Demibold，700 档为 Semibold。这些是选择档位，不是字体文件原始 OS/2 字重数值。
 
-MiSans 字体版权归 Xiaomi，使用须遵守其字体知识产权许可协议。28 个字体文件的数量不包含许可 PDF 和下载记录。
+## 构建
 
-## 配置与构建
+在 `master` 使用 JDK 25；其他分支使用其工具链。省略参数时构建普通版，运行时配置不会改变构建版本。
 
-- 普通版配置：`config/ModernUI/client-standard.toml`。
-- MiSans 版配置：`config/ModernUI/client-misans.toml`。
-- 字体目录：`config/ModernUI/fonts`。
+```sh
+./gradlew clean build -Pfont_variant=standard
+# 清理前先收集上一版产物
+./gradlew clean build -Pfont_variant=misans
+```
 
-构建命令、产物位置和后端范围见 [README](../README.md)。当前仍在逐组合运行验收，不能将构建成功视为全部功能已通过。
+统一的 GitHub 工作流将全部 32 个 JAR 汇总为 `github-release-complete-32` 产物；普通分支推送不会发布 Release。
