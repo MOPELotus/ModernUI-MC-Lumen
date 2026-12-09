@@ -6,14 +6,10 @@
 
 ## ModernUI Lumen 3.13.0.14
 
+- Corrected the minimum required Fabric API version from 0.155.3 to 0.145.1 so players on Minecraft 26.1, 26.1.1, and 26.1.2 can use the official Fabric API package matching their patch level.
 - Add Fabric compatibility for affected Polydium 1.4.x builds and use upstream support when available.
 - Fix reload-overlay completion ordering without resetting the newer input-passthrough behavior.
 - Enable the Polydium Vulkan backport for Lumen while retaining other mod conflict and text guards.
-
-## Unreleased
-
-- Add an optional bridge for Polydium 1.4.30’s Vulkan backport. The published Polydium build currently disables that backend when ModernUI is installed; this change does not bypass its protection or enable the combination on its own.
-- Keep the existing VulkanMod bridge and select the integration from the active rendering device.
 
 ## ModernUI Lumen 3.13.0.13
 
