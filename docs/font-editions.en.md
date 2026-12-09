@@ -37,4 +37,4 @@ Use JDK 25 on `master` and the appropriate toolchain on other branches. Omitting
 ./gradlew clean build -Pfont_variant=misans
 ```
 
-The unified GitHub workflow collects all 32 JARs in `github-release-complete-32`. Normal branch pushes do not publish a Release.
+The unified GitHub workflow collects all 36 JARs in `github-release-complete-36`. Normal branch pushes do not publish a Release.
