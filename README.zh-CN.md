@@ -6,9 +6,11 @@ ModernUI Lumen 是 [Modern UI for Minecraft](https://github.com/BloCamLimb/Moder
 
 Modern UI 把自己的界面框架带进了 Minecraft，也为原版界面提供了新的文字排版和渲染。你可以换字体、调整背景和物品提示的样式，其他模组也可以用它来做界面。
 
-Lumen 主要继续维护下面这些 Minecraft 版本，并修复滚动歌词的文字抖动、tooltip、输入和不同渲染后端的问题。当前发布版本是 **3.13.0.13**。
+Lumen 主要继续维护下面这些 Minecraft 版本，并修复滚动歌词的文字抖动、tooltip、输入和不同渲染后端的问题。当前发布版本是 **3.13.0.14**。
 
-[下载](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.13) · [更新记录](changelogs.md) · [问题反馈](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
+[下载](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14) · [更新记录](changelogs.md) · [问题反馈](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
+
+Minecraft 26.4 目前在 `master` 分支维护，Minecraft 26.3 则在独立的 `26.3` 分支维护。
 
 ## 功能
 
@@ -46,6 +48,7 @@ GitHub 提供普通版和 MiSans 版，向 CurseForge 提交的只有普通版�
 | 26.1–26.1.2 | `26.1` | Fabric / NeoForge | 25+ | 维护中 |
 | 26.2 | `26.2` | Fabric / NeoForge | 25+ | 维护中 |
 | 26.3 | `26.3` | Fabric / NeoForge | 25+ | 维护中 |
+| 26.4 | `master` | Fabric / NeoForge | 25+ | 维护中 |
 
 Lumen **3.13.0.13** 起要求 Fabric Loader **0.20.1 或以上**。Fabric API 请按实际 Minecraft 版本选包。
 
@@ -59,18 +62,17 @@ Lumen **3.13.0.13** 起要求 Fabric Loader **0.20.1 或以上**。Fabric API �
 | 26.1–26.1.2 | `0.155.3+26.1.2` |
 | 26.2 | `0.161.0+26.2` |
 | 26.3 | `0.165.2+26.3` |
+| 26.4 | `0.169.2+26.4` |
 
 ## Vulkan 和已知兼容问题
 
 Lumen 3.13.0.13 修复了 Minecraft 26.2 和 26.3 下，部分 Iris 光影在 OpenGL 模式中出现的地形、天空错画，以及打开 ModernUI 菜单后世界画面变黑的问题。
 
-26.2 / 26.3 可以使用 Minecraft 自带的 Vulkan，不需要 VulkanMod。在启动器的**游戏参数**中填写 `--graphicsBackend VULKAN`；切回 OpenGL 用 `--graphicsBackend OPENGL`。不要把它们填进 JVM 参数。
+26.2 / 26.3 / 26.4 可以使用 Minecraft 自带的 Vulkan，不需要 VulkanMod。在启动器的**游戏参数**中填写 `--graphicsBackend VULKAN`；切回 OpenGL 用 `--graphicsBackend OPENGL`。不要把它们填进 JVM 参数。
 
 使用 VulkanMod 时，需要选择对应 Minecraft 版本和加载器的构建。没有合适的 Vulkan 后端时，使用 OpenGL 即可。
 
-尚未发布的源码构建已加入 Polydium 1.4.x（从 1.4.30 起）的 Fabric 兼容，包括 1.21.11 和 26.1.x 的 Vulkan 回移后端。只对仍存在问题的实现补上加载界面和 26.2 槽数组初始化修复；上游已修复或已支持 Lumen 的部分沿用上游实现。这些改动尚未包含在 3.13.0.13 正式版中。
-
-本分支尚未发布的代码加入了 Polydium 1.4.30 Vulkan 回移后端的可选桥接。Polydium 当前正式包遇到 ModernUI 时会禁用该后端，因此直接安装两者的正式版仍不能启用这一组合。OpenGL 共存和 Vulkan 回移支持是两回事；此桥接不会移除 Polydium 的保护。
+3.13.0.14 版本为 1.4.30 起受影响的 Polydium 1.4.x（Fabric）提供了兼容性支持，覆盖除 Minecraft 1.21.9（无 Polydium 支持）外的各受支持版本。运行时版本与实现检查会在上游具备原生支持时自动跳过相应修补。此更新包含各版本的加载界面完成时序修复，为 Minecraft 1.21.11 及 26.1.x 提供了 Vulkan 回移兼容，并修复了 Minecraft 26.2 下 Polydium 1.4.30/1.4.31 的描述符槽位初始化问题。
 
 <details>
 <summary>NeoForge 早期加载窗口</summary>
@@ -82,6 +84,8 @@ earlyWindowControl = false
 ```
 
 我们在 Linux / NVIDIA 上测试的 NeoForge 26.3.0.101 也需要这个设置，否则可能启动崩溃或在退出时报 GPU 资源未释放。其他系统不一定有同样表现。
+
+26.4 的测试使用 NeoForge 26.4.0.0-beta，OpenGL 和 Vulkan 均关闭这个窗口。在 Linux / NVIDIA 580.196.07 上，保留早期窗口会在加载线程中崩溃；不安装 Lumen 的对照也能复现。
 
 </details>
 
