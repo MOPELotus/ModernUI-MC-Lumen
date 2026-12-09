@@ -2,7 +2,7 @@
 
 # 普通版与 MiSans 版
 
-两种字体版均可从 [3.13.0.13 发布页](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.13)下载。CurseForge 只提供普通版。
+两种字体版均可从 [3.13.0.14 发布页](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14)下载。CurseForge 只提供普通版。
 
 两版提供相同的 Minecraft 适配与修复；每个已维护的构建目标分别生成 Fabric / NeoForge 普通版和 MiSans 版。准确兼容范围以所选分支元数据为准。
 
@@ -29,7 +29,7 @@ MiSans 提供 **100–900** 九个由细到粗的预设，默认 **400（Regular
 
 ## 构建
 
-本分支使用 JDK 21；其他分支使用其工具链。省略参数时构建普通版，运行时配置不会改变构建版本。
+在 `master` 使用 JDK 25；其他分支使用其工具链。省略参数时构建普通版，运行时配置不会改变构建版本。
 
 ```sh
 ./gradlew clean build -Pfont_variant=standard
@@ -37,4 +37,4 @@ MiSans 提供 **100–900** 九个由细到粗的预设，默认 **400（Regular
 ./gradlew clean build -Pfont_variant=misans
 ```
 
-在 Actions 的 `master` 分支运行 **Build and Release** 可构建所有维护分支的两种字体版本。留空版本标签时只构建，不发布。
+统一的 GitHub 工作流将全部 32 个 JAR 汇总为 `github-release-complete-32` 产物；普通分支推送不会发布 Release。

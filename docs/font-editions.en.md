@@ -2,7 +2,7 @@
 
 # Standard and MiSans editions
 
-Download both editions from the [3.13.0.13 release](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.13). CurseForge carries the standard edition only.
+Download both editions from the [3.13.0.14 release](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14). CurseForge carries the standard edition only.
 
 Both editions share the Minecraft adaptations and fixes. Each maintained build target produces standard and MiSans artifacts for Fabric / NeoForge; exact compatibility is defined by the selected branch's metadata.
 
@@ -29,7 +29,7 @@ MiSans offers nine presets from **100 to 900**, with **400 (Regular)** as the de
 
 ## Building
 
-Use JDK 21 on this branch and the appropriate toolchain on other branches. Omitting the property builds standard; runtime configuration cannot change the artifact's edition.
+Use JDK 25 on `master` and the appropriate toolchain on other branches. Omitting the property builds standard; runtime configuration cannot change the artifact's edition.
 
 ```sh
 ./gradlew clean build -Pfont_variant=standard
@@ -37,4 +37,4 @@ Use JDK 21 on this branch and the appropriate toolchain on other branches. Omitt
 ./gradlew clean build -Pfont_variant=misans
 ```
 
-Run **Build and Release** from `master` in Actions to build both editions for all maintained branches. Leave the release tag blank to build without publishing.
+The unified GitHub workflow collects all 32 JARs in `github-release-complete-32`. Normal branch pushes do not publish a Release.
