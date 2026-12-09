@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Fix NeoForge selecting the wrong TinyFD native library on Linux/macOS, which could prevent file dialogs from opening.
+
 - Preserve item information through Fabric's new widget tooltip path, restoring adaptive border colors and preventing tooltip context from leaking between widgets.
 
 - Port Minecraft 26.4 to `master`; maintain Minecraft 26.3 on the separate `26.3` branch.
