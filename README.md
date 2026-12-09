@@ -45,7 +45,7 @@ GitHub releases include both editions; only the standard edition is submitted to
 | 1.21.11 | `1.21.11` | Fabric / NeoForge | 21+ | Maintained |
 | 26.1–26.1.2 | `26.1` | Fabric / NeoForge | 25+ | Maintained |
 | 26.2 | `26.2` | Fabric / NeoForge | 25+ | Maintained |
-| 26.3 | `master` | Fabric / NeoForge | 25+ | Maintained |
+| 26.3 | `26.3` | Fabric / NeoForge | 25+ | Maintained |
 
 For Lumen **3.13.0.13** and later, use Fabric Loader **0.20.1 or newer**. Choose Fabric API for the exact Minecraft version.
 
