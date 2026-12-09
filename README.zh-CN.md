@@ -66,7 +66,9 @@ Lumen 3.13.0.13 修复了 Minecraft 26.2 和 26.3 下，部分 Iris 光影在 Op
 
 26.2 / 26.3 可以使用 Minecraft 自带的 Vulkan，不需要 VulkanMod。在启动器的**游戏参数**中填写 `--graphicsBackend VULKAN`；切回 OpenGL 用 `--graphicsBackend OPENGL`。不要把它们填进 JVM 参数。
 
-更早的版本需要对应 Minecraft 和加载器的 VulkanMod。没有合适的包时，使用 OpenGL 即可。
+使用 VulkanMod 时，需要选择对应 Minecraft 版本和加载器的构建。没有合适的 Vulkan 后端时，使用 OpenGL 即可。
+
+尚未发布的源码构建已加入 Polydium 1.4.x（从 1.4.30 起）的 Fabric 兼容，包括 1.21.11 和 26.1.x 的 Vulkan 回移后端。只对仍存在问题的实现补上加载界面和 26.2 槽数组初始化修复；上游已修复或已支持 Lumen 的部分沿用上游实现。这些改动尚未包含在 3.13.0.13 正式版中。
 
 <details>
 <summary>NeoForge 早期加载窗口</summary>

@@ -66,7 +66,9 @@ Lumen 3.13.0.13 fixes terrain and sky artifacts and a black screen after opening
 
 Minecraft 26.2 / 26.3 have a native Vulkan backend, so VulkanMod is not needed. Add `--graphicsBackend VULKAN` to the launcher's **game arguments**, or `--graphicsBackend OPENGL` to switch back. These are not JVM arguments.
 
-Earlier versions need a VulkanMod build for the matching Minecraft version and loader. Use OpenGL if no suitable build is available.
+For VulkanMod, use a build matching the Minecraft version and loader. Use OpenGL if no suitable Vulkan backend is available.
+
+Unreleased source builds add Fabric compatibility with Polydium 1.4.x, starting with 1.4.30, including its Vulkan backport on 1.21.11 and 26.1.x. Affected implementations receive reload-overlay and 26.2 slot-initialization repairs; fixes already present upstream are skipped. Builds with native Lumen support use the upstream path. These changes are not included in the 3.13.0.13 release.
 
 <details>
 <summary>NeoForge early loading window</summary>
