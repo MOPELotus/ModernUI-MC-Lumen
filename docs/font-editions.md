@@ -1,44 +1,40 @@
 [CN](font-editions.md) | [EN](font-editions.en.md)
 
-# 字体版本
+# 普通版与 MiSans 版
 
-两种字体版均可从 [3.13.0.13 发布页](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.13)下载。CurseForge 只提供普通版。
+两种字体版均可从 [3.13.0.14 发布页](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14)下载。CurseForge 只提供普通版。
 
-选择与 Minecraft 和加载器匹配的一个字体版本。两版使用相同的模组 ID `modernui`，每次只安装其中一版；切换时替换原 JAR。
+两版提供相同的 Minecraft 适配与修复；每个已维护的构建目标分别生成 Fabric / NeoForge 普通版和 MiSans 版。准确兼容范围以所选分支元数据为准。
 
-| 版本 | 当前字体策略 | 游戏内名称 |
+| 字体版本 | JAR 后缀 | 游戏内名称 |
 | --- | --- | --- |
-| 普通版 `standard` | 默认首选 Inter Frozen Medium，使用思源黑体等回退字体；提供首选、回退和字体注册设置 | ModernUI Lumen |
-| MiSans 版 `misans` | 使用 MiSans、MiSans Latin、MiSans TC 和 MiSans L3，提供字重与字体安装入口 | ModernUI Lumen (MiSans) |
+| 普通版 | `-universal.jar` | ModernUI Lumen |
+| MiSans 版 | `-universal-misans.jar` | ModernUI Lumen (MiSans) |
+
+完整文件名为 `ModernUI-Lumen-{Loader}-{Minecraft}-{LumenVersion}-universal[-misans].jar`。两版 ID 都是 `modernui`，每次只安装一版，切换时替换 JAR。
 
 从 Lumen 3.13.0.11 起，普通版和 MiSans 版都支持在原生 TextView 和 Canvas 中显示彩色 Emoji。
 
-## MiSans 安装与字重
+## 字体和配置
 
-缺少所需字体时，MiSans 版显示安装页面。请先查看[小米官方字体许可页面](https://hyperos.mi.com/font/zh/download/)，再决定是否点击下载。安装器从小米官方来源下载四套字体包，安装 28 个 TTF 文件，并保存许可 PDF 和下载记录。已有完整所需字体时可直接使用。
+普通版使用可配置的默认字体方案，支持选择首选字体及设置回退、注册列表。MiSans 版使用固定 MiSans 字体组合，提供 100–900 档位和缺失字体安装流程：用户阅读许可并主动下载后，从小米官方包获取、校验四套字体，共 28 个字体文件；支持失败重试和重启提示，已有字体可复用。
 
-下载失败可重试；安装完成后按提示退出并重启客户端。字体的使用和分发遵循其许可，模组许可证不替代字体许可。
+两版使用独立的客户端设置：`config/ModernUI/client-standard.toml` 和 `config/ModernUI/client-misans.toml`。
 
-MiSans、MiSans Latin 和 MiSans TC 提供以下九档字重，默认 **400（Regular）**；MiSans L3 固定使用 Regular。
+`text.toml`、`common.toml` 和 bootstrap 配置共用，下载字体位于 `config/ModernUI/fonts`。
 
-| 档位 | 风格 |
-| --- | --- |
-| 100 | Thin |
-| 200 | ExtraLight |
-| 300 | Light |
-| 400 | Regular |
-| 500 | Medium |
-| 600 | Demibold |
-| 700 | Semibold |
-| 800 | Bold |
-| 900 | Heavy |
+## MiSans 档位
 
-## 配置与目录
+MiSans 提供 **100–900** 九个由细到粗的预设，默认 **400（Regular）**。主字体、Latin 和 TC 同步切换；L3 固定 Regular。600 档为 Demibold，700 档为 Semibold。这些是选择档位，不是字体文件原始 OS/2 字重数值。
 
-- 普通版：`config/ModernUI/client-standard.toml`。
-- MiSans 版：`config/ModernUI/client-misans.toml`。
-- 字体目录：`config/ModernUI/fonts`。
+## 构建
 
-`text.toml`、`common.toml` 和 bootstrap 配置由两版共用。普通版的自定义字体设置与 MiSans 版的固定字体组合是不同策略。
+在 `master` 使用 JDK 25；其他分支使用其工具链。省略参数时构建普通版，运行时配置不会改变构建版本。
 
-构建环境、成品文件名及渲染后端依赖见 [README](../README.md)。
+```sh
+./gradlew clean build -Pfont_variant=standard
+# 清理前先收集上一版产物
+./gradlew clean build -Pfont_variant=misans
+```
+
+统一的 GitHub 工作流将全部 32 个 JAR 汇总为 `github-release-complete-32` 产物；普通分支推送不会发布 Release。

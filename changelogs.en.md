@@ -2,6 +2,12 @@
 
 # Changelog
 
+## Unreleased
+
+## ModernUI Lumen 3.13.0.14
+
+- Uniform version alignment release for 3.13.0.14. No functional changes for this branch.
+
 ## ModernUI Lumen 3.13.0.13
 
 - Require Fabric Loader 0.20.1 and set the Fabric API minimum to match the tested runtime.
