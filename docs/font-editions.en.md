@@ -1,37 +1,40 @@
 [CN](font-editions.md) | [EN](font-editions.en.md)
 
-# Font editions
+# Standard and MiSans editions
 
-Download both editions from the [3.13.0.13 release](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.13). CurseForge carries the standard edition only.
+Download both editions from the [3.13.0.14 release](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14). CurseForge carries the standard edition only.
 
-ModernUI Lumen provides standard and MiSans editions with the same UI and text features. They differ in font settings.
+Both editions share the Minecraft adaptations and fixes. Each maintained build target produces standard and MiSans artifacts for Fabric / NeoForge; exact compatibility is defined by the selected branch's metadata.
 
-| Item | Standard | MiSans |
+| Edition | JAR suffix | In-game name |
 | --- | --- | --- |
-| In-game name | ModernUI Lumen | ModernUI Lumen (MiSans) |
-| Font settings | Bundled defaults, configurable preferred fonts and fallback list | Fixed MiSans font collection with selectable weight |
-| Separate config | `config/ModernUI/client-standard.toml` | `config/ModernUI/client-misans.toml` |
+| Standard | `-universal.jar` | ModernUI Lumen |
+| MiSans | `-universal-misans.jar` | ModernUI Lumen (MiSans) |
 
-Both editions use mod ID `modernui`. Install one edition at a time and replace the JAR when switching. `text.toml`, `common.toml` and bootstrap configuration are shared; font files are stored in `config/ModernUI/fonts`.
+Full filename: `ModernUI-Lumen-{Loader}-{Minecraft}-{LumenVersion}-universal[-misans].jar`. Both use mod ID `modernui`. Install one at a time and replace the JAR when switching.
 
 Starting with Lumen 3.13.0.11, both editions display color emoji in native TextView and Canvas text.
 
-## MiSans installation and weights
+## Fonts and configuration
 
-The MiSans edition checks for missing fonts and provides an installer. Downloads begin when the user chooses them. It obtains MiSans, MiSans Latin, MiSans TC and MiSans L3 from Xiaomi’s official source, totaling 28 files. Installation includes license notices, file verification, retries and a restart prompt. Complete existing fonts need not be downloaded again. Read and comply with the font license in the installer.
+Standard uses configurable default fonts with preferred-font selection, fallback and registration lists. MiSans uses a fixed MiSans family set, nine weight presets and a missing-font setup flow. After the user reads the license and chooses to download, it retrieves and verifies four official Xiaomi packages containing 28 font files. It supports retry and restart prompts and can reuse existing fonts.
 
-MiSans, MiSans Latin and MiSans TC offer nine presets ordered from thin to heavy, with **400 (Regular)** as the default. MiSans L3 always uses Regular.
+The editions use separate client settings: `config/ModernUI/client-standard.toml` and `config/ModernUI/client-misans.toml`.
 
-| Preset | Style |
-| --- | --- |
-| 100 | Thin |
-| 200 | ExtraLight |
-| 300 | Light |
-| 400 (default) | Regular |
-| 500 | Medium |
-| 600 | Demibold |
-| 700 | Semibold |
-| 800 | Bold |
-| 900 | Heavy |
+`text.toml`, `common.toml` and bootstrap configuration are shared. Downloaded fonts live in `config/ModernUI/fonts`.
 
-See [README](../README.md) for installation, version compatibility and build instructions.
+## MiSans presets
+
+MiSans offers nine presets from **100 to 900**, with **400 (Regular)** as the default. The main, Latin and TC families switch together; L3 remains Regular. Preset 600 is Demibold and 700 is Semibold. These are selection presets rather than the font files' original OS/2 weight values.
+
+## Building
+
+Use JDK 25 on `master` and the appropriate toolchain on other branches. Omitting the property builds standard; runtime configuration cannot change the artifact's edition.
+
+```sh
+./gradlew clean build -Pfont_variant=standard
+# Collect the previous artifacts before cleaning.
+./gradlew clean build -Pfont_variant=misans
+```
+
+The unified GitHub workflow collects all 32 JARs in `github-release-complete-32`. Normal branch pushes do not publish a Release.
