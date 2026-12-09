@@ -3,7 +3,7 @@
   "required": true,
   "mixinPriority": 1,
   "compatibilityLevel": "JAVA_17",
-  "plugin": "icyllis.modernui.mc.MixinConfigPlugin",
+  "plugin": "icyllis.modernui.mc.fabric.FabricMixinConfigPlugin",
   "package": "icyllis.modernui.mc.mixin",
   "client": [
     "AccessAudioManager",
@@ -73,6 +73,7 @@
     "MixinVulkanBindingBufferFree",
     "MixinVulkanLongBufferFree",
     "MixinWindowsWindowBorderAbi",
-    "MixinWindow"
+    "MixinWindow",
+    "MixinPolydiumReloadOverlay"
   ]
 }
