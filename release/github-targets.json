@@ -133,7 +133,7 @@
     },
     {
       "branch": "26.1",
-      "ref": "9aa27a2d786faa90f38cdb363303b12b6fb77065",
+      "ref": "290ff3e10549fd41519d1ce5086d19de18879959",
       "minecraft": "26.1.2",
       "game_versions": [
         "26.1",
@@ -150,7 +150,7 @@
             "fabricloader": ">=0.20.1",
             "minecraft": ">=26.1 <26.2",
             "java": ">=25",
-            "fabric-api": ">=0.155.3"
+            "fabric-api": ">=0.145.1"
           }
         },
         "neoforge": {

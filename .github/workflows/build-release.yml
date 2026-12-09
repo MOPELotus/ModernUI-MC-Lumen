@@ -16,6 +16,10 @@ on:
         description: 完整版本标签；留空仅构建，不发布
         required: false
         type: string
+      reuse_run:
+        description: 复用同版本已校验分支的运行 ID；留空正常构建
+        required: false
+        type: string
       prerelease:
         description: 标记为预发布
         default: false
@@ -30,7 +34,7 @@ concurrency:
 
 jobs:
   current:
-    if: github.ref_type != 'tag' && (github.event_name != 'workflow_dispatch' || inputs.tag == '')
+    if: github.ref_type != 'tag' && (github.event_name != 'workflow_dispatch' || (inputs.tag == '' && inputs.reuse_run == ''))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -56,12 +60,17 @@ jobs:
           retention-days: 7
 
   plan:
-    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+    permissions:
+      contents: read
+      actions: read
+    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && (inputs.tag != '' || inputs.reuse_run != ''))
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       control_sha: ${{ steps.plan.outputs.control_sha }}
       tag: ${{ steps.plan.outputs.tag }}
+      reuse: ${{ steps.plan.outputs.reuse }}
+      fresh_count: ${{ steps.plan.outputs.fresh_count }}
     steps:
       - uses: actions/checkout@v5
       - id: plan
@@ -70,9 +79,12 @@ jobs:
           INPUT_TAG: ${{ inputs.tag }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
+          REUSE_RUN: ${{ inputs.reuse_run }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 scripts/github_release_test.py
+          python3 scripts/github_release_reuse_test.py
           tag=""
           if [[ "$REF_TYPE" == tag ]]; then tag="$REF_NAME"; fi
           if [[ "$EVENT" == workflow_dispatch ]]; then
@@ -82,10 +94,25 @@ jobs:
           if [[ -n "$tag" ]]; then python3 scripts/github_release.py check-tag "$tag"; fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "control_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "matrix=$(python3 scripts/github_release.py matrix)" >> "$GITHUB_OUTPUT"
+          if [[ -n "$REUSE_RUN" ]]; then
+            python3 scripts/github_release_reuse.py plan "$REUSE_RUN" > /tmp/reuse-plan.json
+            python3 - <<'PY'
+          import json, os
+          plan = json.load(open('/tmp/reuse-plan.json'))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('matrix=' + json.dumps(plan['matrix'], separators=(',', ':')) + '\n')
+              output.write('reuse=' + json.dumps(plan['reuse'], separators=(',', ':')) + '\n')
+              output.write('fresh_count=' + str(len(plan['matrix']['include'])) + '\n')
+          PY
+          else
+            echo "matrix=$(python3 scripts/github_release.py matrix)" >> "$GITHUB_OUTPUT"
+            echo "reuse=" >> "$GITHUB_OUTPUT"
+            echo "fresh_count=$(python3 -c 'import json; print(len(json.load(open("release/github-targets.json"))["targets"]))')" >> "$GITHUB_OUTPUT"
+          fi
 
   build:
     needs: plan
+    if: needs.plan.outputs.fresh_count != '0'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -143,6 +170,12 @@ jobs:
 
   bundle:
     needs: [plan, build]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped')
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -150,10 +183,30 @@ jobs:
           ref: ${{ needs.plan.outputs.control_sha }}
           persist-credentials: false
       - uses: actions/download-artifact@v8
+        if: needs.plan.outputs.fresh_count != '0'
         with:
           pattern: github-release-*
           path: bundle
           merge-multiple: true
+      - name: 校验来源与 ZIP 摘要后复用旧分支成品
+        if: needs.plan.outputs.reuse != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REUSE_REPORT: ${{ needs.plan.outputs.reuse }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, pathlib
+          pathlib.Path('/tmp/lumen-reuse.json').write_text(os.environ['REUSE_REPORT'])
+          PY
+          python3 scripts/github_release_reuse.py restore /tmp/lumen-reuse.json bundle > reuse-provenance.json
+      - uses: actions/upload-artifact@v7
+        if: needs.plan.outputs.reuse != ''
+        with:
+          name: release-reuse-provenance
+          path: reuse-provenance.json
+          if-no-files-found: error
+          retention-days: 14
       - name: 核对完整 36 包并生成校验文件
         run: |
           set -euo pipefail
