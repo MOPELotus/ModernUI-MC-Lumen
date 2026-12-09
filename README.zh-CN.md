@@ -10,7 +10,7 @@ Lumen 主要继续维护下面这些 Minecraft 版本，并修复滚动歌词的
 
 [下载](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.13) · [更新记录](changelogs.md) · [问题反馈](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
 
-Minecraft 26.4 的适配位于 `master`，目前仅有未发布的源码构建，不包含在 3.13.0.13 中。26.3 由独立的 `26.3` 分支维护。
+Minecraft 26.4 的适配位于 `master`。未发布的测试包可在最近一次成功的 [GitHub Actions 构建](https://github.com/MOPELotus/ModernUI-MC-Lumen/actions/workflows/build-release.yml?query=branch%3Amaster)页面底部下载，附件名为 `lumen-test-jars-…`。这些构建不属于 3.13.0.13 正式 Release。26.3 由独立的 `26.3` 分支维护。
 
 ## 功能
 

@@ -10,7 +10,7 @@ Lumen maintains the Minecraft versions listed below, with fixes for scrolling-ly
 
 [Downloads](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.13) · [Changelog](changelogs.en.md) · [Issues](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
 
-The Minecraft 26.4 port is available on `master` as an unreleased source build; it is not included in release 3.13.0.13. Minecraft 26.3 is maintained on the `26.3` branch.
+The Minecraft 26.4 port is on `master`. Download unreleased test JARs from the `lumen-test-jars-…` artifact in the latest successful [GitHub Actions run](https://github.com/MOPELotus/ModernUI-MC-Lumen/actions/workflows/build-release.yml?query=branch%3Amaster). These builds are not part of release 3.13.0.13. Minecraft 26.3 is maintained on the `26.3` branch.
 
 ## Features
 
@@ -48,7 +48,7 @@ GitHub releases include both editions; only the standard edition is submitted to
 | 26.1–26.1.2 | `26.1` | Fabric / NeoForge | 25+ | Maintained |
 | 26.2 | `26.2` | Fabric / NeoForge | 25+ | Maintained |
 | 26.3 | `26.3` | Fabric / NeoForge | 25+ | Maintained |
-| 26.4 | `master` | Fabric / NeoForge | 25+ | Maintained; source builds only |
+| 26.4 | `master` | Fabric / NeoForge | 25+ | Maintained; unreleased |
 
 For Lumen **3.13.0.13** and later, use Fabric Loader **0.20.1 or newer**. Choose Fabric API for the exact Minecraft version.
 
