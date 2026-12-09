@@ -4,6 +4,8 @@
 
 ## 尚未发布
 
+## ModernUI Lumen 3.13.0.14
+
 - 修复 NeoForge 解析内嵌依赖时丢失 TinyFD 类或平台原生库，导致文件选择器无法打开的问题。
 
 - 加入受影响 Polydium 1.4.x 构建的 Fabric 兼容；已有上游支持时沿用上游实现。
