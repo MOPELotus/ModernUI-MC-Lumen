@@ -37,4 +37,4 @@ MiSans 提供 **100–900** 九个由细到粗的预设，默认 **400（Regular
 ./gradlew clean build -Pfont_variant=misans
 ```
 
-统一的 GitHub 工作流将全部 32 个 JAR 汇总为 `github-release-complete-32` 产物；普通分支推送不会发布 Release。
+统一的 GitHub 工作流将全部 36 个 JAR 汇总为 `github-release-complete-36` 产物；普通分支推送不会发布 Release。
