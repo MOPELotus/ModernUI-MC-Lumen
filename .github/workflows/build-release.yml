@@ -45,6 +45,15 @@ jobs:
           for edition in standard misans; do
             bash ./gradlew --no-daemon build -Pfont_variant="$edition" -Penabled_platforms=fabric,neoforge
           done
+      - name: Upload test JARs for both loaders and font editions
+        uses: actions/upload-artifact@v7
+        with:
+          name: lumen-test-jars-${{ github.sha }}
+          path: |
+            fabric/build/libs/*-universal*.jar
+            neoforge/build/libs/*-universal*.jar
+          if-no-files-found: error
+          retention-days: 7
 
   plan:
     if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
