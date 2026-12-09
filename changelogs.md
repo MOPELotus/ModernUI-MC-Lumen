@@ -10,12 +10,6 @@
 - 修复隐藏加载界面的完成回调顺序，保留新版的输入穿透行为。
 - 为 Lumen 启用 Polydium 的 Vulkan 回移后端，保留其他模组冲突和文本优化保护。
 
-## 未发布
-
-- 在 Polydium 接管的渲染初始化结束后初始化 Lumen，并防止重复执行。
-- 为 Polydium 1.4.30 的 Vulkan 回移后端加入可选桥接。Polydium 当前正式包遇到 ModernUI 时仍会禁用该后端；本改动不会绕过它的保护，也不能单独启用这一组合。
-- 保留原有 VulkanMod 桥接，按实际渲染设备选择接口。
-
 ## ModernUI Lumen 3.13.0.13
 
 - Fabric Loader 的最低版本改为 0.20.1，Fabric API 的最低版本与实测环境对齐。
