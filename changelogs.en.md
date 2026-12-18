@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+## ModernUI Lumen 3.13.0.16
+
+On Minecraft 1.21.9–1.21.11 and 26.2–26.4.1, signs and other world text now display Hebrew and Arabic in the correct reading order, including glowing outlines and lines with Latin text and numbers. Arabic letters join correctly. If the selected fonts lack a right-to-left glyph, the renderer looks for it in installed system fonts. Thanks to Mathamagic1010 for reporting [#3](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues/3).
+
+Minecraft 1.21–1.21.1, 1.21.6–1.21.8 and 26.1–26.1.2 already use a different text renderer. These builds only update the version number and documentation.
+
 ## ModernUI Lumen 3.13.0.14
 
 - Fix 1.21.1 world entry stalling when a completion callback starts another resource reload.
