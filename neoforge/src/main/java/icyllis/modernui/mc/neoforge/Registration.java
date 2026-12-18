@@ -50,7 +50,6 @@ import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.apache.commons.io.output.StringBuilderWriter;
 
@@ -80,7 +79,7 @@ final class Registration {
     }
 
     static void registerMenus(@Nonnull RegisterEvent.RegisterHelper<MenuType<?>> helper) {
-        helper.register(MuiRegistries.TEST_MENU_KEY, IMenuTypeExtension.create(TestContainerMenu::new));
+        helper.register(MuiRegistries.TEST_MENU_KEY, MenuTypeCompat.create(TestContainerMenu::new));
     }
 
     static void registerItems(@Nonnull RegisterEvent.RegisterHelper<Item> helper) {

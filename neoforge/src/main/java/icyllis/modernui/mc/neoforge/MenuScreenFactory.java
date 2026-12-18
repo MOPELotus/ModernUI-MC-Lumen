@@ -22,25 +22,22 @@ import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.mc.*;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.neoforged.neoforge.network.IContainerFactory;
 import org.jspecify.annotations.NonNull;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Objects;
-import java.util.function.Consumer;
 
 /**
  * The factory interface is used to create menu screens with a main {@link Fragment}.
  * The factory is invoked when the server requires the client to open an application
  * screen to interact with a container menu. The menu instance is created on the
- * client with {@link IContainerFactory#create(int, Inventory, RegistryFriendlyByteBuf)},
+ * client with the platform menu supplier,
  * which contains custom network data from server. For example:
  * <pre>{@code
  * @SubscribeEvent
@@ -51,10 +48,10 @@ import java.util.function.Consumer;
  * }
  * }</pre>
  * <p>
- * Use {@link net.neoforged.neoforge.common.extensions.IMenuTypeExtension#create(IContainerFactory)}
+ * Use the platform menu type extension
  * to create your registry entries when the register event is fired.
  *
- * @see ServerPlayer#openMenu(MenuProvider, Consumer)
+ * @see ServerPlayer#openMenu(MenuProvider)
  */
 @FunctionalInterface
 public interface MenuScreenFactory<T extends @NonNull AbstractContainerMenu> extends

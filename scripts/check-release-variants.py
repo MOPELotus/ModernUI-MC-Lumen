@@ -11,6 +11,7 @@ root = Path(__file__).resolve().parents[1]
 properties = dict(line.split('=', 1) for line in (root / 'gradle.properties').read_text().splitlines()
                   if '=' in line and not line.lstrip().startswith('#'))
 mc, version = properties['minecraft_version'], properties['mod_version']
+is_26_4 = mc == '26.4' or mc.startswith('26.4.')
 output, *loaders = sys.argv[1:]
 assert loaders and len(loaders) == len(set(loaders)), 'specify unique loader names'
 assert re.fullmatch(r'\d+\.\d+\.\d+\.\d+', version), f'unexpected release version: {version}'
@@ -58,10 +59,10 @@ for loader in loaders:
             else:
                 path = 'META-INF/neoforge.mods.toml' if loader == 'neoforge' else 'META-INF/mods.toml'
                 document = tomllib.loads(jar.read(path).decode())
-                if loader == 'neoforge' and mc in ('26.3', '26.4'):
-                    assert document['loaderVersion'] == ('[13,)' if mc == '26.4' else '[12,)'), name
+                if loader == 'neoforge' and (mc == '26.3' or is_26_4):
+                    assert document['loaderVersion'] == ('[13,)' if is_26_4 else '[12,)'), name
                     dependencies = document['dependencies']['modernui']
-                    assert any(d['modId'] == 'neoforge' and d['versionRange'] == ('[26.4.0.0-beta,)' if mc == '26.4' else '[26.3.0.101,)')
+                    assert any(d['modId'] == 'neoforge' and d['versionRange'] == ('[26.4.0.0-beta,)' if is_26_4 else '[26.3.0.101,)')
                                for d in dependencies), name
                 meta = document['mods'][0]
                 ident, actual_version, display = meta['modId'], meta['version'], meta['displayName']

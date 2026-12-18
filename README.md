@@ -10,7 +10,7 @@ Lumen maintains the Minecraft versions listed below, with fixes for scrolling-ly
 
 [Downloads](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14) · [Changelog](changelogs.en.md) · [Issues](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
 
-Minecraft 26.4 is actively maintained on the `master` branch, while Minecraft 26.3 is maintained on the dedicated `26.3` branch.
+The `master` branch supports Minecraft 26.4 and 26.4.1. Minecraft 26.3 is maintained on the separate `26.3` branch.
 
 ## Features
 
@@ -30,6 +30,8 @@ Put the JAR for your Minecraft version and loader in the client `mods` folder. B
 
 Use the version ranges in the table below when choosing a file. The `1.21.8` JAR supports 1.21.6–1.21.8, and the `26.1.2` JAR supports 26.1–26.1.2.
 
+On Minecraft 26.4.1, Fabric can use the 26.4 JAR from 3.13.0.14. NeoForge needs the 3.13.0.15 compatibility update. Until it is released, test JARs are available from successful [Actions builds](https://github.com/MOPELotus/ModernUI-MC-Lumen/actions/workflows/build-release.yml?query=branch%3Amaster).
+
 - **Fabric** requires Fabric API.
 - Configuration is built in. **Forge Config API Port is not required.** ModernUI Core is bundled too.
 - Install this instead of upstream Modern UI, as both use the `modernui` mod ID. Replace the JAR when switching.
@@ -48,7 +50,7 @@ GitHub releases include both editions; only the standard edition is submitted to
 | 26.1–26.1.2 | `26.1` | Fabric / NeoForge | 25+ | Maintained |
 | 26.2 | `26.2` | Fabric / NeoForge | 25+ | Maintained |
 | 26.3 | `26.3` | Fabric / NeoForge | 25+ | Maintained |
-| 26.4 | `master` | Fabric / NeoForge | 25+ | Maintained |
+| 26.4–26.4.1 | `master` | Fabric / NeoForge | 25+ | Maintained |
 
 For Lumen **3.13.0.13** and later, use Fabric Loader **0.20.1 or newer**. Choose Fabric API for the exact Minecraft version.
 
@@ -64,7 +66,7 @@ For Lumen **3.13.0.13** and later, use Fabric Loader **0.20.1 or newer**. Choose
 | 26.1.2 | `0.155.3+26.1.2` |
 | 26.2 | `0.161.0+26.2` |
 | 26.3 | `0.165.2+26.3` |
-| 26.4 | `0.169.2+26.4` |
+| 26.4 / 26.4.1 | `0.169.2+26.4` / `0.169.5+26.4.1` |
 
 ## Vulkan and compatibility notes
 

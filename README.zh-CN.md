@@ -10,7 +10,7 @@ Lumen 主要继续维护下面这些 Minecraft 版本，并修复滚动歌词的
 
 [下载](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14) · [更新记录](changelogs.md) · [问题反馈](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
 
-Minecraft 26.4 目前在 `master` 分支维护，Minecraft 26.3 则在独立的 `26.3` 分支维护。
+`master` 共用分支支持 Minecraft 26.4 和 26.4.1，26.3 在独立的 `26.3` 分支维护。
 
 ## 功能
 
@@ -30,6 +30,8 @@ Minecraft 26.4 目前在 `master` 分支维护，Minecraft 26.3 则在独立的 
 
 选文件时看下方表格中的兼容范围：文件名中的 `1.21.8` 对应 1.21.6–1.21.8，`26.1.2` 对应 26.1–26.1.2。
 
+Minecraft 26.4.1 的 Fabric 可继续使用 3.13.0.14 的 26.4 包；NeoForge 需要 3.13.0.15 适配包。正式发布前，可从最近成功的 [Actions 构建](https://github.com/MOPELotus/ModernUI-MC-Lumen/actions/workflows/build-release.yml?query=branch%3Amaster)下载测试 JAR。
+
 - **Fabric** 需要 Fabric API。
 - 配置功能已内置，**不需要 Forge Config API Port**。ModernUI Core 也已打包在 JAR 里，无需另装。
 - 不能与上游 Modern UI 同时安装：两者使用相同的 `modernui` 模组 ID。切换时替换 JAR 即可。
@@ -48,7 +50,7 @@ GitHub 提供普通版和 MiSans 版，向 CurseForge 提交的只有普通版�
 | 26.1–26.1.2 | `26.1` | Fabric / NeoForge | 25+ | 维护中 |
 | 26.2 | `26.2` | Fabric / NeoForge | 25+ | 维护中 |
 | 26.3 | `26.3` | Fabric / NeoForge | 25+ | 维护中 |
-| 26.4 | `master` | Fabric / NeoForge | 25+ | 维护中 |
+| 26.4–26.4.1 | `master` | Fabric / NeoForge | 25+ | 维护中 |
 
 Lumen **3.13.0.13** 起要求 Fabric Loader **0.20.1 或以上**。Fabric API 请按实际 Minecraft 版本选包。
 
@@ -64,7 +66,7 @@ Lumen **3.13.0.13** 起要求 Fabric Loader **0.20.1 或以上**。Fabric API �
 | 26.1.2 | `0.155.3+26.1.2` |
 | 26.2 | `0.161.0+26.2` |
 | 26.3 | `0.165.2+26.3` |
-| 26.4 | `0.169.2+26.4` |
+| 26.4 / 26.4.1 | `0.169.2+26.4` / `0.169.5+26.4.1` |
 
 ## Vulkan 和已知兼容问题
 

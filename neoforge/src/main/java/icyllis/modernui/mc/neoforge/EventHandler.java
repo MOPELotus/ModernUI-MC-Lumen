@@ -22,6 +22,7 @@ import icyllis.modernui.ModernUI;
 import icyllis.modernui.core.Core;
 import icyllis.modernui.mc.ModernUIMod;
 import icyllis.modernui.mc.StillAlive;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
@@ -64,7 +65,11 @@ final class EventHandler {
                                                                 @Nonnull Player player) {
                             return new TestContainerMenu(containerId, inventory, player);
                         }
-                    }, buf -> buf.writeBoolean(diamond));
+                        @Override
+                        public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+                            buffer.writeBoolean(diamond);
+                        }
+                    });
                 }
             }
         }

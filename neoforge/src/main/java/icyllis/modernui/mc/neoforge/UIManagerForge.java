@@ -38,7 +38,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.*;
 
@@ -96,6 +95,7 @@ public final class UIManagerForge extends UIManager implements LifecycleOwner {
         super();
         // events
         NeoForge.EVENT_BUS.register(this);
+        HudLayerEventCompat.register(NeoForge.EVENT_BUS, () -> mScreen != null);
     }
 
     @RenderThread
@@ -235,34 +235,6 @@ public final class UIManagerForge extends UIManager implements LifecycleOwner {
         pw.print(", GPUMemory=" + TextUtils.binaryCompact(gpuSize) + " (" + gpuSize + " bytes)");
         // Dynamic 2D uploads no longer retain NativeImage objects in 26.4.
         pw.println(", AtlasCPUMemory=" + TextUtils.binaryCompact(cpuSize[0]) + " (" + cpuSize[0] + " bytes)");
-    }
-
-    @SubscribeEvent
-    void onRenderGameOverlayLayer(@Nonnull RenderGuiLayerEvent.Pre event) {
-        /*switch (event.getType()) {
-            case CROSSHAIRS:
-                event.setCanceled(mScreen != null);
-                break;
-            case ALL:
-                // hotfix 1.16 vanilla, using shader makes TEXTURE_2D disabled
-                RenderSystem.enableTexture();
-                break;
-            *//*case HEALTH:
-                if (TestHUD.sBars)
-                    TestHUD.sInstance.drawBars(mFCanvas);
-                break;*//*
-        }*/
-        if (event.getName().equals(VanillaGuiLayers.CROSSHAIR)) {
-            if (mScreen != null) {
-                event.setCanceled(true);
-            }
-            /*minecraft.font.draw(event.getMatrixStack(),
-                    ChatFormatting.DARK_RED + "Fuck you " + ChatFormatting.UNDERLINE + "OK " + mElapsedTimeMillis +
-                     " " + ChatFormatting.OBFUSCATED + "66" + ChatFormatting.RESET + " Fine", 20, 20, 0xFF0000);
-            minecraft.font.draw(event.getMatrixStack(),
-                    new TextComponent("Yes " + ChatFormatting.DARK_RED + "Fuck " + ChatFormatting.RESET + "That"),
-                    20, 60, 0x00FFFF);*/
-        }
     }
 
     // Other mods using HIGHEST priority can completely override modern tooltip.
