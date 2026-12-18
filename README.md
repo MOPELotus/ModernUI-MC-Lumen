@@ -6,9 +6,9 @@ ModernUI Lumen is a fork of [Modern UI for Minecraft](https://github.com/BloCamL
 
 Modern UI brings its interface framework to Minecraft and provides text layout and rendering for vanilla screens. You can choose fonts, change screen backgrounds and tooltips, and use its APIs to build interfaces for other mods.
 
-Lumen maintains the Minecraft versions listed below, with fixes for scrolling-lyric text jitter, tooltips, input, and rendering backends. The latest release is **3.13.0.15 for Minecraft 26.4–26.4.1**. Other maintained Minecraft versions remain on **3.13.0.14**.
+Lumen maintains the Minecraft versions listed below, with fixes for scrolling-lyric text jitter, tooltips, input, and rendering backends. The current release is **3.13.0.16**.
 
-[26.4.x downloads](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.15) · [Other versions](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14) · [Changelog](changelogs.en.md) · [Issues](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
+[Downloads](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.16) · [Changelog](changelogs.en.md) · [Issues](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
 
 The `master` branch supports Minecraft 26.4 and 26.4.1. Minecraft 26.3 is maintained on the separate `26.3` branch.
 
@@ -30,7 +30,7 @@ Put the JAR for your Minecraft version and loader in the client `mods` folder. B
 
 Use the version ranges in the table below when choosing a file. The `1.21.8` JAR supports 1.21.6–1.21.8, and the `26.1.2` JAR supports 26.1–26.1.2.
 
-The 3.13.0.15 JARs support both 26.4 and 26.4.1. Fabric can also use the older 3.13.0.14 JAR on 26.4.1; NeoForge requires the 3.13.0.15 compatibility update.
+The 26.4.1 JAR also supports 26.4 on the same loader.
 
 - **Fabric** requires Fabric API.
 - Configuration is built in. **Forge Config API Port is not required.** ModernUI Core is bundled too.
