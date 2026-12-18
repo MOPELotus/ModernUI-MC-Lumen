@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the complete GitHub release: nine branches, both loaders and font editions."""
+"""Validate pinned GitHub release targets, both loaders and font editions."""
 import argparse
 import hashlib
 import importlib.util
@@ -31,13 +31,16 @@ def require(value, message):
         raise ValueError(message)
 
 
-def load_plan():
-    p = json.loads((ROOT / 'release/github-targets.json').read_text())
+def load_plan(path=None):
+    p = json.loads(Path(path or ROOT / 'release/github-targets.json').read_text())
     require(p['schema'] == 1, 'unsupported plan schema')
-    require({t['branch'] for t in p['targets']} == BRANCHES, 'wrong branches for this pinned release')
+    scope = p.get('branches', sorted(BRANCHES))
+    require(isinstance(scope, list) and scope and all(isinstance(b, str) for b in scope), 'invalid release scope')
+    require(len(scope) == len(set(scope)) and set(scope) <= BRANCHES, 'unknown or duplicate release branch')
+    require({t['branch'] for t in p['targets']} == set(scope), 'wrong branches for this pinned release')
     require(re.fullmatch(r'\d+\.\d+\.\d+\.\d+', p['version']), 'invalid version')
-    require(len(p['targets']) == len(BRANCHES), 'expected nine unique branches')
-    require(len({t['minecraft'] for t in p['targets']}) == len(BRANCHES), 'duplicate game build')
+    require(len(p['targets']) == len(scope), 'expected each scoped branch exactly once')
+    require(len({t['minecraft'] for t in p['targets']}) == len(scope), 'duplicate game build')
     for t in p['targets']:
         require(re.fullmatch(r'[0-9a-f]{40}', t['ref']), 'source must be pinned to a full SHA')
         require(t['java'] == (21 if t['minecraft'].startswith('1.21') else 25), 'wrong Java')

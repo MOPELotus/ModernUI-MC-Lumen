@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## ModernUI Lumen 3.13.0.15 (Minecraft 26.4–26.4.1)
+
 - Support Minecraft 26.4.1 while keeping compatibility with 26.4.
 - Adapt the renamed NeoForge HUD-layer event and menu supplier. Fix startup with current NeoForge builds while preserving crosshair suppression and menu factory arguments.
 

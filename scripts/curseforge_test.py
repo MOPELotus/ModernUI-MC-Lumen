@@ -12,7 +12,7 @@ import zipfile
 SPEC = importlib.util.spec_from_file_location('curseforge', Path(__file__).with_name('curseforge.py'))
 cf = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(cf)
-PLAN = cf.load_plan(cf.ROOT / 'release/curseforge-targets.json')
+PLAN = cf.load_plan(cf.ROOT / 'release/history/3.13.0.14/curseforge-targets.json')
 
 
 def write_jar(path, target, loader, *, variant='standard', version=None, installer=False, mixin_version='0.5.5', mixin_registered=True, mixin_payload=True, mixin_class=True):
@@ -46,6 +46,21 @@ class Guards(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+
+    def test_scoped_release_requires_exact_declared_branches(self):
+        plan = cf.load_plan(cf.ROOT / 'release/curseforge-targets.json')
+        self.assertEqual(plan['branches'], ['master'])
+        self.assertEqual(plan['targets'][0]['game_versions'], ['26.4', '26.4.1'])
+        for t in plan['targets']:
+            for loader, name in cf.filenames(plan, t).items():
+                write_jar(self.root / name, t, loader, version=plan['version'])
+        self.assertEqual(len(cf.validate_bundle(self.root, plan)), 2)
+        for scope in ([], ['master', 'master'], ['unknown'], ['master', '26.3']):
+            bad = copy.deepcopy(plan)
+            bad['branches'] = scope
+            path = self.root / 'scoped.json'
+            path.write_text(json.dumps(bad))
+            with self.subTest(scope=scope), self.assertRaises(ValueError): cf.load_plan(path)
 
     def test_exact_eighteen_standard_bundle(self):
         for target in PLAN['targets']:

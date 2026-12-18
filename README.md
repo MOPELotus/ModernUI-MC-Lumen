@@ -6,9 +6,9 @@ ModernUI Lumen is a fork of [Modern UI for Minecraft](https://github.com/BloCamL
 
 Modern UI brings its interface framework to Minecraft and provides text layout and rendering for vanilla screens. You can choose fonts, change screen backgrounds and tooltips, and use its APIs to build interfaces for other mods.
 
-Lumen maintains the Minecraft versions listed below, with fixes for scrolling-lyric text jitter, tooltips, input, and rendering backends. The current release is **3.13.0.14**.
+Lumen maintains the Minecraft versions listed below, with fixes for scrolling-lyric text jitter, tooltips, input, and rendering backends. The latest release is **3.13.0.15 for Minecraft 26.4–26.4.1**. Other maintained Minecraft versions remain on **3.13.0.14**.
 
-[Downloads](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14) · [Changelog](changelogs.en.md) · [Issues](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
+[26.4.x downloads](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.15) · [Other versions](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14) · [Changelog](changelogs.en.md) · [Issues](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
 
 The `master` branch supports Minecraft 26.4 and 26.4.1. Minecraft 26.3 is maintained on the separate `26.3` branch.
 
@@ -30,7 +30,7 @@ Put the JAR for your Minecraft version and loader in the client `mods` folder. B
 
 Use the version ranges in the table below when choosing a file. The `1.21.8` JAR supports 1.21.6–1.21.8, and the `26.1.2` JAR supports 26.1–26.1.2.
 
-On Minecraft 26.4.1, Fabric can use the 26.4 JAR from 3.13.0.14. NeoForge needs the 3.13.0.15 compatibility update. Until it is released, test JARs are available from successful [Actions builds](https://github.com/MOPELotus/ModernUI-MC-Lumen/actions/workflows/build-release.yml?query=branch%3Amaster).
+The 3.13.0.15 JARs support both 26.4 and 26.4.1. Fabric can also use the older 3.13.0.14 JAR on 26.4.1; NeoForge requires the 3.13.0.15 compatibility update.
 
 - **Fabric** requires Fabric API.
 - Configuration is built in. **Forge Config API Port is not required.** ModernUI Core is bundled too.
@@ -72,7 +72,7 @@ For Lumen **3.13.0.13** and later, use Fabric Loader **0.20.1 or newer**. Choose
 
 Lumen 3.13.0.13 fixes terrain and sky artifacts and a black screen after opening a ModernUI menu with affected Iris shader packs on OpenGL in Minecraft 26.2 and 26.3.
 
-Minecraft 26.2 / 26.3 / 26.4 have a native Vulkan backend, so VulkanMod is not needed. Add `--graphicsBackend VULKAN` to the launcher's **game arguments**, or `--graphicsBackend OPENGL` to switch back. These are not JVM arguments.
+Minecraft 26.2 / 26.3 / 26.4.x have a native Vulkan backend, so VulkanMod is not needed. Add `--graphicsBackend VULKAN` to the launcher's **game arguments**, or `--graphicsBackend OPENGL` to switch back. These are not JVM arguments.
 
 For VulkanMod, use a build matching the Minecraft version and loader. Use OpenGL if no suitable Vulkan backend is available.
 

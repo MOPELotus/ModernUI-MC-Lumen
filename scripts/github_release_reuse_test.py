@@ -24,7 +24,7 @@ def module(name, filename):
 
 reuse = module('release_reuse', 'github_release_reuse.py')
 fixtures = module('release_fixtures', 'github_release_test.py')
-PLAN = reuse.gh.load_plan()
+PLAN = fixtures.PLAN
 REPO = 'MOPELotus/ModernUI-MC-Lumen'
 
 

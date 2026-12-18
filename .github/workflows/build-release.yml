@@ -207,7 +207,7 @@ jobs:
           path: reuse-provenance.json
           if-no-files-found: error
           retention-days: 14
-      - name: 核对完整 36 包并生成校验文件
+      - name: 按发布清单核对所有包并生成校验文件
         run: |
           set -euo pipefail
           python3 scripts/github_release.py validate bundle > bundle/release-validation.json
@@ -290,7 +290,7 @@ jobs:
           if [[ "$PRERELEASE" == true ]]; then flags+=(--prerelease); fi
           gh release create "$RELEASE_TAG" bundle/*.jar bundle/SHA256SUMS.txt bundle/release-validation.json \
             --draft --title "ModernUI Lumen $RELEASE_TAG" --target "$CONTROL_SHA" --notes-file "$notes" "${flags[@]}"
-          # The draft must hold all 36 JARs and both verification files before publication.
+          # The draft must hold all planned JARs and both verification files before publication.
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" > /tmp/release-drafts.json
           python3 - <<'PY'
           import json, os, pathlib, subprocess

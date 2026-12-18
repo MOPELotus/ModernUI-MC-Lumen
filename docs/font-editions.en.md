@@ -2,7 +2,7 @@
 
 # Standard and MiSans editions
 
-Download both editions from the [3.13.0.14 release](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14). CurseForge carries the standard edition only.
+For Minecraft 26.4–26.4.1, download both editions from [3.13.0.15](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.15). Other maintained versions use [3.13.0.14](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14). CurseForge carries the standard edition only.
 
 Both editions share the Minecraft adaptations and fixes. Each maintained build target produces standard and MiSans artifacts for Fabric / NeoForge; exact compatibility is defined by the selected branch's metadata.
 

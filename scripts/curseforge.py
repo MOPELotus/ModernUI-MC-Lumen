@@ -45,9 +45,12 @@ def load_plan(path):
     require(plan['changelog'] == f'release/changelogs/{plan["version"]}.md',
             'changelog must match the release version')
     targets = plan['targets']
-    require(len(targets) == len(BRANCHES), 'expected all nine maintained branches')
-    require({t['branch'] for t in targets} == BRANCHES, 'wrong or duplicate maintained branch')
-    require(len({t['minecraft'] for t in targets}) == len(BRANCHES), 'duplicate build version')
+    scope = plan.get('branches', sorted(BRANCHES))
+    require(isinstance(scope, list) and scope and all(isinstance(b, str) for b in scope), 'invalid release scope')
+    require(len(scope) == len(set(scope)) and set(scope) <= BRANCHES, 'unknown or duplicate release branch')
+    require(len(targets) == len(scope), 'expected each scoped branch exactly once')
+    require({t['branch'] for t in targets} == set(scope), 'wrong or duplicate maintained branch')
+    require(len({t['minecraft'] for t in targets}) == len(scope), 'duplicate build version')
     for t in targets:
         require(re.fullmatch(r'[0-9a-f]{40}', t['ref']), 'source ref must be a full commit SHA')
         require(t['java'] == (21 if t['minecraft'].startswith('1.21') else 25), 'wrong Java version')

@@ -6,9 +6,9 @@ ModernUI Lumen 是 [Modern UI for Minecraft](https://github.com/BloCamLimb/Moder
 
 Modern UI 把自己的界面框架带进了 Minecraft，也为原版界面提供了新的文字排版和渲染。你可以换字体、调整背景和物品提示的样式，其他模组也可以用它来做界面。
 
-Lumen 主要继续维护下面这些 Minecraft 版本，并修复滚动歌词的文字抖动、tooltip、输入和不同渲染后端的问题。当前发布版本是 **3.13.0.14**。
+Lumen 主要继续维护下面这些 Minecraft 版本，并修复滚动歌词的文字抖动、tooltip、输入和不同渲染后端的问题。**26.4–26.4.1 的最新版本为 3.13.0.15**，其他维护版本继续使用 **3.13.0.14**。
 
-[下载](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14) · [更新记录](changelogs.md) · [问题反馈](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
+[26.4.x 下载](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.15) · [其他版本](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14) · [更新记录](changelogs.md) · [问题反馈](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
 
 `master` 共用分支支持 Minecraft 26.4 和 26.4.1，26.3 在独立的 `26.3` 分支维护。
 
@@ -30,7 +30,7 @@ Lumen 主要继续维护下面这些 Minecraft 版本，并修复滚动歌词的
 
 选文件时看下方表格中的兼容范围：文件名中的 `1.21.8` 对应 1.21.6–1.21.8，`26.1.2` 对应 26.1–26.1.2。
 
-Minecraft 26.4.1 的 Fabric 可继续使用 3.13.0.14 的 26.4 包；NeoForge 需要 3.13.0.15 适配包。正式发布前，可从最近成功的 [Actions 构建](https://github.com/MOPELotus/ModernUI-MC-Lumen/actions/workflows/build-release.yml?query=branch%3Amaster)下载测试 JAR。
+3.13.0.15 的同一个包兼容 26.4 和 26.4.1。26.4.1 的 Fabric 也可继续使用旧的 3.13.0.14 包；NeoForge 需要升级到 3.13.0.15。
 
 - **Fabric** 需要 Fabric API。
 - 配置功能已内置，**不需要 Forge Config API Port**。ModernUI Core 也已打包在 JAR 里，无需另装。
@@ -72,7 +72,7 @@ Lumen **3.13.0.13** 起要求 Fabric Loader **0.20.1 或以上**。Fabric API �
 
 Lumen 3.13.0.13 修复了 Minecraft 26.2 和 26.3 下，部分 Iris 光影在 OpenGL 模式中出现的地形、天空错画，以及打开 ModernUI 菜单后世界画面变黑的问题。
 
-26.2 / 26.3 / 26.4 可以使用 Minecraft 自带的 Vulkan，不需要 VulkanMod。在启动器的**游戏参数**中填写 `--graphicsBackend VULKAN`；切回 OpenGL 用 `--graphicsBackend OPENGL`。不要把它们填进 JVM 参数。
+26.2 / 26.3 / 26.4.x 可以使用 Minecraft 自带的 Vulkan，不需要 VulkanMod。在启动器的**游戏参数**中填写 `--graphicsBackend VULKAN`；切回 OpenGL 用 `--graphicsBackend OPENGL`。不要把它们填进 JVM 参数。
 
 使用 VulkanMod 时，需要选择对应 Minecraft 版本和加载器的构建。没有合适的 Vulkan 后端时，使用 OpenGL 即可。
 

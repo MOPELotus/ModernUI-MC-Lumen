@@ -11,7 +11,7 @@ import zipfile
 
 spec = importlib.util.spec_from_file_location('github_release', Path(__file__).with_name('github_release.py'))
 gh = importlib.util.module_from_spec(spec);spec.loader.exec_module(gh)
-PLAN = gh.load_plan()
+PLAN = gh.load_plan(gh.ROOT / 'release/history/3.13.0.14/github-targets.json')
 
 
 def jar(path, target, loader, edition, *, version=None, display=None, manifest_edition=None, installers=None, mixin_version='0.5.5', mixin_registered=True, mixin_payload=True, mixin_class=True):
@@ -44,6 +44,26 @@ class ReleaseGuards(unittest.TestCase):
     def fill(self, plan=PLAN):
         for t in plan['targets']:
             for (loader,edition),name in gh.filenames(plan,t).items():jar(self.root/name,t,loader,edition)
+
+    def test_scoped_release_requires_exact_declared_branches(self):
+        from unittest import mock
+        plan = gh.load_plan()
+        self.assertEqual(plan['branches'], ['master'])
+        self.assertEqual([t['minecraft'] for t in plan['targets']], ['26.4.1'])
+        self.fill(plan)
+        # Synthetic JAR versions must follow this scoped plan, not the historical fixture.
+        for t in plan['targets']:
+            for (loader, edition), name in gh.filenames(plan, t).items():
+                jar(self.root / name, t, loader, edition, version=plan['version'])
+        self.assertEqual(len(gh.validate(self.root, plan)), 4)
+        directory = self.root / 'release'
+        directory.mkdir()
+        for scope in ([], ['master', 'master'], ['unknown'], ['master', '26.3']):
+            bad = copy.deepcopy(plan)
+            bad['branches'] = scope
+            (directory / 'github-targets.json').write_text(json.dumps(bad))
+            with self.subTest(scope=scope), mock.patch.object(gh, 'ROOT', self.root):
+                with self.assertRaises(ValueError): gh.load_plan()
 
     def test_all36_and_missing_edition(self):
         self.fill();self.assertEqual(len(gh.validate(self.root,PLAN)),36)
