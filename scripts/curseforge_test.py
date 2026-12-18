@@ -48,7 +48,7 @@ class Guards(unittest.TestCase):
         self.root = Path(self.temp.name)
 
     def test_scoped_release_requires_exact_declared_branches(self):
-        plan = cf.load_plan(cf.ROOT / 'release/curseforge-targets.json')
+        plan = cf.load_plan(cf.ROOT / 'release/history/3.13.0.15/curseforge-targets.json')
         self.assertEqual(plan['branches'], ['master'])
         self.assertEqual(plan['targets'][0]['game_versions'], ['26.4', '26.4.1'])
         for t in plan['targets']:

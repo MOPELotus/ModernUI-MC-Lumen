@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "version": "3.13.0.15",
+  "changelog": "release/changelogs/3.13.0.15.md",
+  "targets": [
+    {
+      "branch": "master",
+      "game_versions": [
+        "26.4",
+        "26.4.1"
+      ],
+      "java": 25,
+      "ref": "b5c0d08337da0b5ef9075b50abfee7afd650840d",
+      "minecraft": "26.4.1",
+      "metadata": {
+        "fabric": {
+          "minecraft": "~26.4",
+          "java": ">=25",
+          "depends": {
+            "mixinextras": ">=0.5.5",
+            "fabricloader": ">=0.20.1",
+            "minecraft": "~26.4",
+            "java": ">=25",
+            "fabric-api": ">=0.169.2"
+          }
+        },
+        "neoforge": {
+          "minecraft": "[26.4, 26.5)"
+        }
+      }
+    }
+  ],
+  "branches": [
+    "master"
+  ]
+}

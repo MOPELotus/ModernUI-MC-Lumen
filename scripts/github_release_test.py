@@ -47,7 +47,7 @@ class ReleaseGuards(unittest.TestCase):
 
     def test_scoped_release_requires_exact_declared_branches(self):
         from unittest import mock
-        plan = gh.load_plan()
+        plan = gh.load_plan(gh.ROOT / 'release/history/3.13.0.15/github-targets.json')
         self.assertEqual(plan['branches'], ['master'])
         self.assertEqual([t['minecraft'] for t in plan['targets']], ['26.4.1'])
         self.fill(plan)
