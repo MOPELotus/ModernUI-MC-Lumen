@@ -18,13 +18,17 @@
 
 package icyllis.modernui.mc.text.mixin;
 
+import icyllis.modernui.mc.text.FormattedTextWrapper;
 import icyllis.modernui.mc.text.ModernStringSplitter;
 import icyllis.modernui.mc.text.TextLayoutEngine;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
+import net.minecraft.locale.Language;
+import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(Font.class)
@@ -46,6 +50,19 @@ public abstract class MixinFontRenderer {
      */
     @Overwrite
     public String bidirectionalShaping(String text) {
+        return text;
+    }
+
+    // GUI text goes through TextLayoutEngine. Vanilla world draws consume the
+    // logical wrapper directly, so resolve visual order only at these two sinks.
+    @ModifyVariable(method = {
+            "prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZI)Lnet/minecraft/client/gui/Font$PreparedText;",
+            "drawInBatch8xOutline"
+    }, at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 2)
+    private FormattedCharSequence modernui$visualOrder(FormattedCharSequence text) {
+        if (text instanceof FormattedTextWrapper wrapper) {
+            return wrapper.visualOrder(Language.getInstance().isDefaultRightToLeft());
+        }
         return text;
     }
 }
