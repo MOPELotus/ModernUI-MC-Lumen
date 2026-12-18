@@ -6,11 +6,11 @@ ModernUI Lumen 是 [Modern UI for Minecraft](https://github.com/BloCamLimb/Moder
 
 Modern UI 把自己的界面框架带进了 Minecraft，也为原版界面提供了新的文字排版和渲染。你可以换字体、调整背景和物品提示的样式，其他模组也可以用它来做界面。
 
-Lumen 主要继续维护下面这些 Minecraft 版本，并修复滚动歌词的文字抖动、tooltip、输入和不同渲染后端的问题。当前发布版本是 **3.13.0.14**。
+Lumen 主要继续维护下面这些 Minecraft 版本，并修复滚动歌词的文字抖动、tooltip、输入和不同渲染后端的问题。当前发布版本为 **3.13.0.16**。
 
-[下载](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.14) · [更新记录](changelogs.md) · [问题反馈](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
+[下载](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.16) · [更新记录](changelogs.md) · [问题反馈](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)
 
-Minecraft 26.4 目前在 `master` 分支维护，Minecraft 26.3 则在独立的 `26.3` 分支维护。
+`master` 共用分支支持 Minecraft 26.4 和 26.4.1，26.3 在独立的 `26.3` 分支维护。
 
 ## 功能
 
@@ -30,6 +30,8 @@ Minecraft 26.4 目前在 `master` 分支维护，Minecraft 26.3 则在独立的 
 
 选文件时看下方表格中的兼容范围：文件名中的 `1.21.8` 对应 1.21.6–1.21.8，`26.1.2` 对应 26.1–26.1.2。
 
+文件名中标有 26.4.1 的 JAR 也支持同一加载器下的 26.4。
+
 - **Fabric** 需要 Fabric API。
 - 配置功能已内置，**不需要 Forge Config API Port**。ModernUI Core 也已打包在 JAR 里，无需另装。
 - 不能与上游 Modern UI 同时安装：两者使用相同的 `modernui` 模组 ID。切换时替换 JAR 即可。
@@ -48,7 +50,7 @@ GitHub 提供普通版和 MiSans 版，向 CurseForge 提交的只有普通版�
 | 26.1–26.1.2 | `26.1` | Fabric / NeoForge | 25+ | 维护中 |
 | 26.2 | `26.2` | Fabric / NeoForge | 25+ | 维护中 |
 | 26.3 | `26.3` | Fabric / NeoForge | 25+ | 维护中 |
-| 26.4 | `master` | Fabric / NeoForge | 25+ | 维护中 |
+| 26.4–26.4.1 | `master` | Fabric / NeoForge | 25+ | 维护中 |
 
 Lumen **3.13.0.13** 起要求 Fabric Loader **0.20.1 或以上**。Fabric API 请按实际 Minecraft 版本选包。
 
@@ -64,13 +66,13 @@ Lumen **3.13.0.13** 起要求 Fabric Loader **0.20.1 或以上**。Fabric API �
 | 26.1.2 | `0.155.3+26.1.2` |
 | 26.2 | `0.161.0+26.2` |
 | 26.3 | `0.165.2+26.3` |
-| 26.4 | `0.169.2+26.4` |
+| 26.4 / 26.4.1 | `0.169.2+26.4` / `0.169.5+26.4.1` |
 
 ## Vulkan 和已知兼容问题
 
 Lumen 3.13.0.13 修复了 Minecraft 26.2 和 26.3 下，部分 Iris 光影在 OpenGL 模式中出现的地形、天空错画，以及打开 ModernUI 菜单后世界画面变黑的问题。
 
-26.2 / 26.3 / 26.4 可以使用 Minecraft 自带的 Vulkan，不需要 VulkanMod。在启动器的**游戏参数**中填写 `--graphicsBackend VULKAN`；切回 OpenGL 用 `--graphicsBackend OPENGL`。不要把它们填进 JVM 参数。
+26.2 / 26.3 / 26.4.x 可以使用 Minecraft 自带的 Vulkan，不需要 VulkanMod。在启动器的**游戏参数**中填写 `--graphicsBackend VULKAN`；切回 OpenGL 用 `--graphicsBackend OPENGL`。不要把它们填进 JVM 参数。
 
 使用 VulkanMod 时，需要选择对应 Minecraft 版本和加载器的构建。没有合适的 Vulkan 后端时，使用 OpenGL 即可。
 
