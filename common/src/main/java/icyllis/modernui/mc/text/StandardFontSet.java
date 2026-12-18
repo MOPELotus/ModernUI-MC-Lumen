@@ -104,7 +104,20 @@ public class StandardFontSet extends FontSet {
 
     @Nonnull
     private BakedGlyph cacheGlyph(int codePoint) {
-        for (FontFamily family : mFamilies) {
+        BakedGlyph glyph = findGlyph(codePoint, mFamilies);
+        if (glyph == null && Character.isValidCodePoint(codePoint)) {
+            byte direction = Character.getDirectionality(codePoint);
+            if (direction == Character.DIRECTIONALITY_RIGHT_TO_LEFT ||
+                    direction == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC) {
+                // The per-codepoint renderer lacks the layout engine's system fallback.
+                glyph = findGlyph(codePoint, FontFamily.getSystemFontMap().values());
+            }
+        }
+        return glyph != null ? glyph : super.source(false).getGlyph(codePoint);
+    }
+
+    private BakedGlyph findGlyph(int codePoint, Iterable<FontFamily> families) {
+        for (FontFamily family : families) {
             if (!family.hasGlyph(codePoint)) {
                 continue;
             }
@@ -213,7 +226,7 @@ public class StandardFontSet extends FontSet {
             }
             // color emoji requires complex layout, so no support
         }
-        return super.source(false).getGlyph(codePoint); // missing
+        return null;
     }
 
     @Nonnull
