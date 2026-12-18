@@ -24,7 +24,6 @@ import com.ibm.icu.text.BreakIterator;
 import icyllis.modernui.ModernUI;
 import icyllis.modernui.graphics.text.*;
 import icyllis.modernui.mc.ModernUIMod;
-import icyllis.modernui.mc.text.mixin.MixinBidiReorder;
 import icyllis.modernui.mc.text.mixin.MixinClientLanguage;
 import icyllis.modernui.mc.text.mixin.MixinLanguage;
 import icyllis.modernui.text.TextDirectionHeuristic;
@@ -60,7 +59,6 @@ import java.util.function.Function;
  * @see TextDirectionHeuristic
  * @see CharacterStyle
  * @see Bidi
- * @see MixinBidiReorder
  * @see MixinClientLanguage
  * @see MixinLanguage
  * @see VanillaLayoutKey#update(String, Style)

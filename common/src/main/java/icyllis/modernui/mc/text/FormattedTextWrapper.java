@@ -19,6 +19,7 @@
 package icyllis.modernui.mc.text;
 
 import icyllis.modernui.mc.text.mixin.*;
+import net.minecraft.client.resources.language.FormattedBidiReorder;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.*;
@@ -36,7 +37,6 @@ import java.util.Optional;
  * will be better.
  *
  * @author BloCamLimb
- * @see MixinBidiReorder
  * @see MixinClientLanguage
  * @see MixinLanguage
  * @see FormattedLayoutKey.Lookup#update(FormattedCharSequence)
@@ -48,6 +48,18 @@ public class FormattedTextWrapper implements FormattedCharSequence {
 
     @Nonnull
     public final FormattedText mText;
+
+    private FormattedCharSequence mVisualOrder;
+    private boolean mDefaultRtl;
+
+    // SignText keeps one wrapper per line until its text is replaced.
+    public FormattedCharSequence visualOrder(boolean defaultRtl) {
+        if (mVisualOrder == null || mDefaultRtl != defaultRtl) {
+            mVisualOrder = FormattedBidiReorder.reorder(mText, defaultRtl);
+            mDefaultRtl = defaultRtl;
+        }
+        return mVisualOrder;
+    }
 
     public FormattedTextWrapper(@Nonnull FormattedText text) {
         mText = text;
