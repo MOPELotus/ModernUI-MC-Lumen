@@ -12,6 +12,10 @@ on:
     branches: [master]
   workflow_dispatch:
     inputs:
+      full_build:
+        description: 按发布清单构建全部分支并保留成品，留空标签时不发布
+        default: false
+        type: boolean
       tag:
         description: 完整版本标签；留空仅构建，不发布
         required: false
@@ -34,7 +38,7 @@ concurrency:
 
 jobs:
   current:
-    if: github.ref_type != 'tag' && (github.event_name != 'workflow_dispatch' || (inputs.tag == '' && inputs.reuse_run == ''))
+    if: github.ref_type != 'tag' && (github.event_name != 'workflow_dispatch' || (inputs.tag == '' && inputs.reuse_run == '' && !inputs.full_build))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -63,7 +67,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && (inputs.tag != '' || inputs.reuse_run != ''))
+    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && (inputs.full_build || inputs.tag != '' || inputs.reuse_run != ''))
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
