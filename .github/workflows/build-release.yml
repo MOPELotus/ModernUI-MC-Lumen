@@ -225,7 +225,9 @@ jobs:
 
   publish:
     needs: [plan, bundle]
-    if: needs.plan.outputs.tag != '' && github.event_name != 'pull_request'
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.bundle.result == 'success' &&
+      needs.plan.outputs.tag != '' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     concurrency:
       group: github-release-publish
