@@ -1005,22 +1005,34 @@ public abstract class UIManager implements LifecycleOwner {
         @SharedPtr
         ImageProxy surface = frameTask.getRight();
 
-        if (recording != null) {
-            boolean added = context.addTask(recording);
-            recording.close();
-            if (!added) {
-                LOGGER.error("Failed to add draw commands");
+        // Arc3D binds its own FBO outside Blaze3D's cache. The next pass may reuse
+        // the cached binding, particularly with ImmediatelyFast enabled.
+        boolean restoreFramebuffers = recording != null && context.getDevice() instanceof GLDevice;
+        int readFbo = restoreFramebuffers ? GL33C.glGetInteger(GL33C.GL_READ_FRAMEBUFFER_BINDING) : 0;
+        int drawFbo = restoreFramebuffers ? GL33C.glGetInteger(GL33C.GL_DRAW_FRAMEBUFFER_BINDING) : 0;
+        try {
+            if (recording != null) {
+                boolean added = context.addTask(recording);
+                recording.close();
+                if (!added) {
+                    LOGGER.error("Failed to add draw commands");
+                }
             }
-        }
 
-        if (context.getDevice() instanceof GLDevice glDevice) {
-            glDevice.flushRenderCalls();
-        } // other backends don't need manual maintenance
+            if (context.getDevice() instanceof GLDevice glDevice) {
+                glDevice.flushRenderCalls();
+            } // other backends don't need manual maintenance
 
-        if (recording != null) {
-            context.submit();
-        } else {
-            context.checkForFinishedWork();
+            if (recording != null) {
+                context.submit();
+            } else {
+                context.checkForFinishedWork();
+            }
+        } finally {
+            if (restoreFramebuffers) {
+                GL33C.glBindFramebuffer(GL33C.GL_READ_FRAMEBUFFER, readFbo);
+                GL33C.glBindFramebuffer(GL33C.GL_DRAW_FRAMEBUFFER, drawFbo);
+            }
         }
 
 
