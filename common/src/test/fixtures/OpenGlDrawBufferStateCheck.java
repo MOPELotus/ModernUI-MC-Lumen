@@ -57,13 +57,22 @@ public final class OpenGlDrawBufferStateCheck {
                 ARBDrawBuffersBlend.glBlendFuncSeparateiARB(1 - attempt, GL_ZERO, GL_ONE, GL_ONE, GL_ZERO);
                 ARBDrawBuffersBlend.glBlendEquationSeparateiARB(attempt, GL_FUNC_REVERSE_SUBTRACT, GL_FUNC_ADD);
             }
+            int read = glGenFramebuffers();
+            int draw = glGenFramebuffers();
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, read);
+            glBindFramebuffer(GL_DRAW_FRAMEBUFFER, draw);
             state.capture();
+            glBindFramebuffer(GL_FRAMEBUFFER, 0);
             glEnable(GL_BLEND);
             glColorMask(true, true, true, true);
             glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
             glBlendEquation(GL_FUNC_ADD);
             require(glIsEnabledi(GL_BLEND, 1 - attempt), "negative control reproduces global enable");
             state.restore();
+            require(glGetInteger(GL_READ_FRAMEBUFFER_BINDING) == read, "read framebuffer");
+            require(glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING) == draw, "draw framebuffer");
+            glDeleteFramebuffers(read);
+            glDeleteFramebuffers(draw);
             require(glIsEnabledi(GL_BLEND, attempt) && !glIsEnabledi(GL_BLEND, 1 - attempt), "blend enables");
             try (var stack = MemoryStack.stackPush()) {
                 var mask = stack.malloc(4);

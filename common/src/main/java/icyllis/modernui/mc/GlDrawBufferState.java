@@ -22,7 +22,14 @@ final class GlDrawBufferState {
     private final boolean indexed = coreIndexed || GL.getCapabilities().GL_ARB_draw_buffers_blend;
     private final int[] parameters = new int[PARAMETERS.length * (indexed ? enabled.length : 1)];
 
+    private int readFramebuffer;
+    private int drawFramebuffer;
+
     void capture() {
+        // Arc3D bypasses Blaze3D's binding cache. The next pass may skip rebinding
+        // the target, particularly with ImmediatelyFast enabled.
+        readFramebuffer = GL33C.glGetInteger(GL33C.GL_READ_FRAMEBUFFER_BINDING);
+        drawFramebuffer = GL33C.glGetInteger(GL33C.GL_DRAW_FRAMEBUFFER_BINDING);
         try (var stack = MemoryStack.stackPush()) {
             var mask = stack.malloc(4);
             for (int i = 0; i < enabled.length; i++) {
@@ -43,6 +50,8 @@ final class GlDrawBufferState {
     }
 
     void restore() {
+        GL33C.glBindFramebuffer(GL33C.GL_READ_FRAMEBUFFER, readFramebuffer);
+        GL33C.glBindFramebuffer(GL33C.GL_DRAW_FRAMEBUFFER, drawFramebuffer);
         for (int i = 0; i < enabled.length; i++) {
             if (enabled[i]) {
                 GL33C.glEnablei(GL33C.GL_BLEND, i);
