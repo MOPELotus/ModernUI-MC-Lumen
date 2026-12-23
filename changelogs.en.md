@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+## ModernUI Lumen 3.13.0.17
+
+Fixed a rendering issue with ImmediatelyFast on OpenGL. Resizing the game window could leave an upside-down copy of the title screen over other menus. You can keep ImmediatelyFast’s framebuffer optimization enabled. Thanks to Mathamagic1010 for reporting [#4](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues/4).
+
+The fix covers Minecraft 1.21.6–1.21.11 and 26.1–26.4.1. Minecraft 1.21 and 1.21.1 already restore the framebuffer and receive only the version and documentation updates.
+
 ## ModernUI Lumen 3.13.0.16
 
 On Minecraft 1.21.9–1.21.11 and 26.2–26.4.1, signs and other world text now display Hebrew and Arabic in the correct reading order, including glowing outlines and lines with Latin text and numbers. Arabic letters join correctly. If the selected fonts lack a right-to-left glyph, the renderer looks for it in installed system fonts. Thanks to Mathamagic1010 for reporting [#3](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues/3).
