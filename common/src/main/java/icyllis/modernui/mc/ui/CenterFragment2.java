@@ -23,7 +23,6 @@ import icyllis.modernui.R;
 import icyllis.modernui.annotation.NonNull;
 import icyllis.modernui.annotation.Nullable;
 import icyllis.modernui.core.Context;
-import icyllis.modernui.core.Core;
 import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.fragment.FragmentContainerView;
 import icyllis.modernui.fragment.FragmentTransaction;
@@ -61,7 +60,7 @@ public class CenterFragment2 extends Fragment {
     private int mViewDensity;
     private final MuiModApi.OnWindowResizeListener mResizeListener = (width, height, scale, oldScale) -> {
         if (scale != oldScale) {
-            Core.postOnUiThread(this::refreshDensity);
+            MuiModApi.postToUiThread(this::refreshDensity);
         }
     };
 

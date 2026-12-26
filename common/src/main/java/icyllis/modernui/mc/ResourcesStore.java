@@ -84,13 +84,13 @@ public class ResourcesStore implements PreparableReloadListener {
                     Handler handler = Core.getUiHandlerAsync();
                     if (r.equals(oldLoaders)) {
                         if (handler != null) {
-                            UIManager.postReload(handler, () -> Config.CLIENT.applyTheme(false));
+                            UIManager.postUiTask(handler, () -> Config.CLIENT.applyTheme(false));
                         }
                         return;
                     }
                     mLoadersByMod = r;
                     if (handler != null) {
-                        UIManager.postReload(handler, () -> {
+                        UIManager.postUiTask(handler, () -> {
 
                             var ab = new AssetManager.Builder();
                             r.values().forEach(ab::addLoader);
