@@ -23,7 +23,7 @@ public final class FabricMixinConfigPlugin extends MixinConfigPlugin {
             String vk = version("vulkanmod");
             if (!mc.equals("1.21.10") ||
                     !(vk.equals("0.6.5") || vk.equals("0.6.6"))) return false;
-            if (targetClassName.equals("net.beryl.render.ShadowMap")) {
+            if (targetClassName.replace('/', '.').equals("net.beryl.render.ShadowMap")) {
                 String beryl = version("beryl");
                 if (!beryl.equals("0.1.3-alpha+1")) return false;
             }
