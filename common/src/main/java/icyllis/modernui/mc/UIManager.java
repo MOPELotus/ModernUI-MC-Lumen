@@ -1530,6 +1530,10 @@ public abstract class UIManager implements LifecycleOwner {
         protected void endDrawLocked(@Nonnull Canvas canvas) {
             canvas.restoreToCount(1);
             Recording task = Core.requireUiRecordingContext().snap();
+            if (task == null) {
+                // A failed snap has nothing to hand off. null already marks an empty slot.
+                return;
+            }
             synchronized (mRenderLock) {
                 if (!mRunning) {
                     task.close();
