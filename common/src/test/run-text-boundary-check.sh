@@ -17,6 +17,7 @@ jdk=${JAVA_HOME:+$JAVA_HOME/bin/}
 cp="$work/classes:$1:$2"
 
 mixins=(
+    MixinBitmap
     MixinMeasuredParagraph MixinSpannableStringInternal MixinSpanSet
     MixinLayoutCache MixinStaticLayoutBuilder MixinPackedObjectVector
     MixinLayoutPiece MixinShapedText MixinShapedTextGlyphsBuilder
@@ -24,6 +25,7 @@ mixins=(
     MixinDynamicLayout AccessStaticLayoutDirections
 )
 targets=(
+    icyllis.modernui.graphics.Bitmap
     icyllis.modernui.text.MeasuredParagraph icyllis.modernui.text.SpannableStringInternal icyllis.modernui.text.SpanSet
     icyllis.modernui.graphics.text.LayoutCache 'icyllis.modernui.text.StaticLayout$Builder' icyllis.modernui.text.PackedObjectVector
     icyllis.modernui.graphics.text.LayoutPiece icyllis.modernui.graphics.text.ShapedText 'icyllis.modernui.graphics.text.ShapedText$GlyphsBuilder'
@@ -31,6 +33,7 @@ targets=(
     icyllis.modernui.text.StaticLayout icyllis.modernui.text.DynamicLayout
 )
 tests=(
+    ActualBitmapCopyCheck
     icyllis.modernui.mc.text.MeasuredParagraphCheck icyllis.modernui.mc.ActualSpanCopyCheck
     icyllis.modernui.mc.ActualLayoutBoundsCheck ActualPackedVectorCheck icyllis.modernui.mc.ActualSpanSetCheck
     icyllis.modernui.mc.ActualUnicodeLayoutCheck WideFontOrdinalsCheck ActualBidiRunLevelsCheck
