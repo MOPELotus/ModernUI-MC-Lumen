@@ -1355,15 +1355,7 @@ public abstract class UIManager implements LifecycleOwner {
         try {
             MusicPlayer.beginFinalShutdown();
             instance.requestShutdown();
-            try {
-                instance.mUiThread.join(1000);
-            } catch (InterruptedException failure) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("Interrupted while stopping the UI thread", failure);
-            }
-            if (instance.mUiThread.isAlive()) {
-                throw new IllegalStateException("UI thread did not stop before audio shutdown");
-            }
+            UiQueueShutdown.awaitTermination(instance.mUiThread);
             Throwable failure = instance.mUiThreadTerminationFailure;
             try {
                 IntegratedAudioShutdown.close(AudioManager.getInstance());

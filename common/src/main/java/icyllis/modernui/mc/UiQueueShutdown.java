@@ -18,12 +18,27 @@
 
 package icyllis.modernui.mc;
 
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntConsumer;
 
 /** Completes frame cancellation before the UI message queue starts its final drain. */
 final class UiQueueShutdown {
     private UiQueueShutdown() {}
+
+    static void awaitTermination(Thread uiThread) {
+        // Fragment teardown and the delayed queue drain can take over a second under load.
+        // Keep the AL context alive until the UI thread has released its final references.
+        try {
+            if (uiThread.join(Duration.ofSeconds(10))) return;
+        } catch (InterruptedException failure) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while stopping the UI thread", failure);
+        }
+        var pending = new IllegalStateException(uiThread.getName() + " is " + uiThread.getState());
+        pending.setStackTrace(uiThread.getStackTrace());
+        throw new IllegalStateException("UI thread did not stop before audio shutdown", pending);
+    }
 
     static Runnable wrap(Runnable unscheduleTraversal, IntConsumer cancelFramePhase,
                          int[] framePhases, Runnable quitQueue) {
