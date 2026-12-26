@@ -97,7 +97,10 @@ public final class NativeVulkanUploadCheck {
                 || !Integer.valueOf(1).equals(value(redirect, "require"))) {
             throw new AssertionError("Redirect must bind the full native texture method exactly once");
         }
-        var at = (AnnotationNode) value(redirect, "at");
+        // Redirect.at is a single annotation in Sponge Mixin and an array in newer loader builds.
+        Object redirectAt = value(redirect, "at");
+        if (redirectAt instanceof List<?> points && points.size() == 1) redirectAt = points.getFirst();
+        if (!(redirectAt instanceof AnnotationNode at)) throw new AssertionError("Expected exactly one @Redirect injection point");
         if (!"INVOKE".equals(value(at, "value"))
                 || !("L" + BACKEND + "VulkanTransientMemory;uploadStaging" + UPLOAD).equals(value(at, "target"))) {
             throw new AssertionError("Redirect must bind the actual staging call");
