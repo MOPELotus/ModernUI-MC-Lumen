@@ -40,6 +40,8 @@ public class MusicPlayer {
     private static boolean sFinalShutdown;
 
     private Track mCurrentTrack;
+    private long mLoadGeneration;
+    private float mSeekAfterEnd = -1;
     private FFT mFFT;
     private float mGain = 1.0f;
     private float mRememberedGain = 1.0f;
@@ -78,6 +80,8 @@ public class MusicPlayer {
     }
 
     public void clearTrack() {
+        ++mLoadGeneration;
+        mSeekAfterEnd = -1;
         if (mCurrentTrack != null) {
             mCurrentTrack.close();
             mCurrentTrack = null;
@@ -99,6 +103,7 @@ public class MusicPlayer {
             }
         }
         clearTrack();
+        long generation = mLoadGeneration;
         CompletableFuture.supplyAsync(() -> {
             try {
                 return loadTrack(path);
@@ -114,6 +119,13 @@ public class MusicPlayer {
                 if (sFinalShutdown) {
                     // Already constructed Tracks are registered with AudioManager, whose
                     // final snapshot owns cleanup even if this callback is never accepted.
+                    return;
+                }
+                // A new selection or leaving the player can supersede an in-flight decode.
+                if (generation != mLoadGeneration) {
+                    if (track != null) {
+                        track.close();
+                    }
                     return;
                 }
                 mCurrentTrack = track;
@@ -194,7 +206,8 @@ public class MusicPlayer {
 
     public float getTrackTime() {
         if (mCurrentTrack != null) {
-            return mCurrentTrack.getTime();
+            if (mSeekAfterEnd >= 0) return mSeekAfterEnd;
+            return atEnd() ? mCurrentTrack.getLength() : mCurrentTrack.getTime();
         }
         return 0;
     }
@@ -209,6 +222,10 @@ public class MusicPlayer {
     public void play() {
         if (mCurrentTrack != null) {
             mCurrentTrack.play();
+            if (mSeekAfterEnd >= 0) {
+                mCurrentTrack.seekToSeconds(mSeekAfterEnd);
+                mSeekAfterEnd = -1;
+            }
         }
     }
 
@@ -225,9 +242,20 @@ public class MusicPlayer {
         return false;
     }
 
+    private boolean atEnd() {
+        return ((BackgroundMusicTrack) (Object) mCurrentTrack).modernui$isAtEnd();
+    }
+
     public boolean seek(float fraction) {
         if (mCurrentTrack != null) {
-            return mCurrentTrack.seekToSeconds(fraction * mCurrentTrack.getLength());
+            float length = mCurrentTrack.getLength();
+            // Track.play() rewinds a finished stream before queuing its buffers.
+            // Apply a seek made after EOF only once those buffers exist again.
+            if (atEnd()) {
+                mSeekAfterEnd = fraction < 1 ? fraction * length : -1;
+                return true;
+            }
+            return mCurrentTrack.seekToSeconds(fraction * length);
         }
         return true;
     }
