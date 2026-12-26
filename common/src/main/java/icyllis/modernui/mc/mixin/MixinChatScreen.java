@@ -40,11 +40,21 @@ public class MixinChatScreen {
     @Unique
     private boolean modernUI_MC$broadcasting;
 
+    @Unique
+    private String modernUI_MC$lastChatValue;
+
     @Inject(method = "onEdited", at = @At("HEAD"))
     private void _onEdited(String s, CallbackInfo ci) {
+        // Moving the caret also calls onEdited. Remember changes made by undo and redo
+        // so that moving or selecting text cannot expand a restored shortcode.
+        String value = input.getValue();
+        if (value.equals(modernUI_MC$lastChatValue)) {
+            return;
+        }
+        modernUI_MC$lastChatValue = value;
         if (!modernUI_MC$broadcasting &&
                 ModernUIClient.sEmojiShortcodes &&
-                !input.getValue().startsWith("/") &&
+                !value.startsWith("/") &&
                 (!(input instanceof IModernEditBox) ||
                         !((IModernEditBox) input).modernUI_MC$getUndoManager().isInUndo())) {
             final FontResourceManager manager = FontResourceManager.getInstance();
