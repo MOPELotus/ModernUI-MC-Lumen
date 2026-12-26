@@ -3,7 +3,7 @@
   "required": true,
   "mixinPriority": 1,
   "compatibilityLevel": "JAVA_17",
-  "plugin": "icyllis.modernui.mc.MixinConfigPlugin",
+  "plugin": "icyllis.modernui.mc.neoforge.NeoForgeMixinConfigPlugin",
   "package": "icyllis.modernui.mc.mixin",
   "client": [
     "AccessAudioManager",
@@ -64,6 +64,8 @@
     "MixinVulkanCloudOwnership",
     "MixinVulkanImageUpload",
     "MixinVulkanSwapChain",
+    "MixinVulkanIndirectSupport",
+    "MixinVulkanIndirectFeatures",
     "MixinVulkanDeviceManager",
     "MixinVulkanCommandEncoder",
     "MixinVulkanImage",
