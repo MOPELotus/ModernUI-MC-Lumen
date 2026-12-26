@@ -20,11 +20,25 @@ package icyllis.modernui.mc;
 
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 /** Completes frame cancellation before the UI message queue starts its final drain. */
 final class UiQueueShutdown {
     private UiQueueShutdown() {}
+
+    // A worker can finish after quitSafely. Serialize enqueue with requestShutdown,
+    // then discard already queued updates if teardown starts before dispatch.
+    static void postIfRunning(Object lock, BooleanSupplier stopping,
+                              Consumer<Runnable> enqueue, Runnable update) {
+        synchronized (lock) {
+            if (stopping.getAsBoolean()) return;
+            enqueue.accept(() -> {
+                if (!stopping.getAsBoolean()) update.run();
+            });
+        }
+    }
 
     static void awaitTermination(Thread uiThread) {
         // Fragment teardown and the delayed queue drain can take over a second under load.

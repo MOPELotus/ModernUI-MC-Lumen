@@ -24,7 +24,6 @@ import icyllis.modernui.animation.LayoutTransition;
 import icyllis.modernui.annotation.NonNull;
 import icyllis.modernui.annotation.Nullable;
 import icyllis.modernui.core.Context;
-import icyllis.modernui.core.Core;
 import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.graphics.LinearGradient;
 import icyllis.modernui.graphics.Shader;
@@ -34,6 +33,7 @@ import icyllis.modernui.markflow.Markflow;
 import icyllis.modernui.markflow.MarkflowPlugin;
 import icyllis.modernui.markflow.MarkflowTheme;
 import icyllis.modernui.mc.ModernUIMod;
+import icyllis.modernui.mc.MuiModApi;
 import icyllis.modernui.mc.StillAlive;
 import icyllis.modernui.resources.TypedValue;
 import icyllis.modernui.text.Typeface;
@@ -72,7 +72,7 @@ public class DashboardFragment extends Fragment {
         var context = requireContext();
         String file = DashboardChangelog.fileName(ModernUI.getSelectedLocale());
         if (sChangelogs == null || !file.equals(sChangelogs.file)) {
-            sChangelogs = new Changelogs(Core.getUiThreadExecutor());
+            sChangelogs = new Changelogs(MuiModApi::postToUiThread);
         }
         var layout = new FrameLayout(context);
         var page = new LinearLayout(context);
@@ -481,12 +481,12 @@ public class DashboardFragment extends Fragment {
     public static class Changelogs {
 
         private final String file = DashboardChangelog.fileName(ModernUI.getSelectedLocale());
-        private CompletableFuture<String> future;
+        private boolean done;
         private String result;
         private ArrayList<Consumer<String>> callbacks;
 
         public Changelogs(Executor uiExecutor) {
-            future = CompletableFuture.supplyAsync(() -> {
+            CompletableFuture.supplyAsync(() -> {
                 try {
                     return DashboardChangelog.load(file);
                 } catch (IOException e) {
@@ -500,7 +500,7 @@ public class DashboardFragment extends Fragment {
                 } else {
                     result = res;
                 }
-                future = null;
+                done = true;
                 if (callbacks != null) {
                     callbacks.forEach(c -> c.accept(result));
                 }
@@ -509,7 +509,7 @@ public class DashboardFragment extends Fragment {
         }
 
         public boolean isDone() {
-            return future == null;
+            return done;
         }
 
         public void addCallback(@NonNull Consumer<String> cb) {
