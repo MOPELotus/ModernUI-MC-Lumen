@@ -46,7 +46,9 @@ public class MixinRenderSystem {
         }
     }
 
-    @Inject(method = "initRenderer", at = @At("TAIL"), remap = false)
+    // Reforged installs its GL compatibility provider at RETURN with the default order.
+    // Finish loading LWJGL's GL library before the UI thread starts native font discovery.
+    @Inject(method = "initRenderer", at = @At("TAIL"), order = 1100, remap = false)
     private static void onInitRenderer(CallbackInfo ci) {
         icyllis.modernui.mc.RendererBootstrap.initialize(UIManagerForge::initialize);
     }

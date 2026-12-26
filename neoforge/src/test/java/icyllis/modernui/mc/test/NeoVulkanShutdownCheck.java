@@ -3,6 +3,7 @@ package icyllis.modernui.mc.test;
 import icyllis.modernui.mc.neoforge.NeoVulkanShutdown;
 import org.objectweb.asm.*;
 import org.objectweb.asm.tree.*;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.lang.reflect.Method;
@@ -11,7 +12,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.jar.JarFile;
 
-/** Real production handlers, pinned MC close order, and Reforged native cleanup entry. */
+/** Pinned renderer startup order, real shutdown handlers and Reforged native cleanup. */
 public final class NeoVulkanShutdownCheck {
     private static final List<String> EVENTS = new ArrayList<>();
     private static final String HERE = Type.getInternalName(NeoVulkanShutdownCheck.class);
@@ -42,6 +43,7 @@ public final class NeoVulkanShutdownCheck {
         verifyHead(minecraftMixin, "modernui$idleBeforeOwnersClose", "close()V", false);
         verifyHead(gateMixin, "modernui$cleanUpOnce", "cleanUp()V", true);
         for (String arg : args) try (var jar = new JarFile(Path.of(arg).toFile())) {
+            verifyBootstrapOrder(jar);
             var entry = jar.getJarEntry("net/vulkanmod/vulkan/Vulkan.class");
             if (entry == null) throw new AssertionError("Missing real Vulkan cleanup owner");
             ClassNode vm = new ClassNode();
@@ -207,6 +209,38 @@ public final class NeoVulkanShutdownCheck {
                 || !Integer.valueOf(1).equals(config.get("require")) || !Integer.valueOf(1).equals(config.get("allow"))
                 || (cancellable && !Boolean.TRUE.equals(config.get("cancellable"))))
             throw new AssertionError("Shutdown HEAD or exact-once cancellation contract changed");
+    }
+
+    private static void verifyBootstrapOrder(JarFile jar) throws Exception {
+        var entry = jar.getJarEntry("net/vulkanmod/mixin/render/GlCapabilitiesBootstrapMixin.class");
+        if (entry == null) throw new AssertionError("Missing Reforged GL bootstrap");
+        var gl = new ClassNode();
+        try (var stream = jar.getInputStream(entry)) {
+            new ClassReader(stream).accept(gl, 0);
+        }
+        var mui = readResource("icyllis/modernui/mc/mixin/MixinRenderSystem");
+        int defaultOrder = (int) Inject.class.getMethod("order").getDefaultValue();
+        int glOrder = rendererOrder(gl, "net/vulkanmod/compat/opengl/GlCapabilitiesFallback", "install",
+                "RETURN", defaultOrder);
+        int uiOrder = rendererOrder(mui, "icyllis/modernui/mc/RendererBootstrap", "initialize",
+                "TAIL", defaultOrder);
+        if (uiOrder <= glOrder)
+            throw new AssertionError("UI font discovery can overlap Reforged's native GL library load");
+    }
+
+    private static int rendererOrder(ClassNode mixin, String owner, String name, String point, int defaultOrder) {
+        var handlers = mixin.methods.stream().filter(method -> Arrays.stream(method.instructions.toArray())
+                .anyMatch(i -> i instanceof MethodInsnNode c && c.owner.equals(owner) && c.name.equals(name)))
+                .toList();
+        if (handlers.size() != 1) throw new AssertionError("Expected one renderer bootstrap in " + mixin.name);
+        var inject = handlers.getFirst().visibleAnnotations.stream()
+                .filter(a -> a.desc.equals(Type.getDescriptor(Inject.class))).findFirst().orElseThrow();
+        var config = values(inject);
+        var at = (List<?>) config.get("at");
+        if (!List.of("initRenderer").equals(config.get("method")) || at.size() != 1 ||
+                !point.equals(values((AnnotationNode) at.getFirst()).get("value")))
+            throw new AssertionError("Renderer bootstrap target changed in " + mixin.name);
+        return (int) config.getOrDefault("order", defaultOrder);
     }
 
     private static Map<String,Object> values(AnnotationNode annotation) {
