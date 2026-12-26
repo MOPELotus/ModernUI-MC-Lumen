@@ -65,6 +65,8 @@
     "MixinVulkanImage",
     "MixinVulkanImageUpload",
     "MixinVulkanSwapChain",
+    "MixinVulkanIndirectSupport",
+    "MixinVulkanIndirectFeatures",
     "MixinVulkanDeviceManager"
   ]
 }

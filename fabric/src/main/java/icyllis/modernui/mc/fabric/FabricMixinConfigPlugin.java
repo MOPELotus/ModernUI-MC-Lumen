@@ -23,12 +23,20 @@ public final class FabricMixinConfigPlugin extends MixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.endsWith(".MixinPolydiumReloadOverlay") && !PolydiumCompat.shouldReplaceOverlay()) return false;
         if (mixinClassName.endsWith(".MixinPolydiumVulkanSlots") && !PolydiumCompat.shouldRepairSlots()) return false;
-        if (mixinClassName.endsWith(".MixinFabricVulkanShutdown") ||
+        if (mixinClassName.endsWith(".MixinVulkanIndirectSupport") ||
+                mixinClassName.endsWith(".MixinVulkanIndirectFeatures") ||
+                mixinClassName.endsWith(".MixinVulkanIndirectDraw") ||
+                mixinClassName.endsWith(".MixinFabricVulkanShutdown") ||
                 mixinClassName.endsWith(".MixinVulkanRenderer") ||
                 mixinClassName.endsWith(".MixinLegacyVulkanScreenshot") ||
                 mixinClassName.endsWith(".MixinLegacyVulkanScreenshotRenderer") ||
                 mixinClassName.endsWith(".AccessFabricVulkanLevelRenderer")) {
             var loader = FabricLoader.getInstance();
+            if (targetClassName.equals("net.beryl.render.ShadowMap") &&
+                    !loader.getModContainer("beryl").map(mod ->
+                            mod.getMetadata().getVersion().getFriendlyString().equals("0.2.0-alpha")).orElse(false)) {
+                return false;
+            }
             if (!loader.getModContainer("minecraft").map(mod ->
                     switch (mod.getMetadata().getVersion().getFriendlyString()) {
                         case "1.21", "1.21.1" -> true;

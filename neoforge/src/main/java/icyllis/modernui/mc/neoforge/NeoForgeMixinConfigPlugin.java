@@ -7,7 +7,9 @@ import net.neoforged.fml.loading.LoadingModList;
 public final class NeoForgeMixinConfigPlugin extends MixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.endsWith(".MixinReforgedScreenshot") ||
+        if (mixinClassName.endsWith(".MixinVulkanIndirectSupport") ||
+                mixinClassName.endsWith(".MixinVulkanIndirectFeatures") ||
+                mixinClassName.endsWith(".MixinReforgedScreenshot") ||
                 mixinClassName.endsWith(".MixinReforgedScreenshotRenderer") ||
                 mixinClassName.endsWith(".MixinReforgedScreenBlur")) {
             var mods = LoadingModList.get().getMods();
