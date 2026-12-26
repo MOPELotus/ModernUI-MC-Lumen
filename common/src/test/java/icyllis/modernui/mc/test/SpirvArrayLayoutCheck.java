@@ -154,7 +154,10 @@ public final class SpirvArrayLayoutCheck {
                 .filter(a -> a.desc.endsWith("/Redirect;")).findFirst().orElseThrow();
         Map<String, Object> redirectValues = annotationValues(redirect);
         String method = ((List<String>) redirectValues.get("method")).getFirst();
-        AnnotationNode at = (AnnotationNode) redirectValues.get("at");
+        // Redirect.at is a single annotation in Sponge Mixin and an array in newer loader builds.
+        Object redirectAt = redirectValues.get("at");
+        if (redirectAt instanceof List<?> points && points.size() == 1) redirectAt = points.getFirst();
+        if (!(redirectAt instanceof AnnotationNode at)) throw new AssertionError("Expected exactly one @Redirect injection point");
         var atValues = annotationValues(at);
         String target = (String) atValues.get("target");
         int ordinal = (Integer) atValues.get("ordinal");
