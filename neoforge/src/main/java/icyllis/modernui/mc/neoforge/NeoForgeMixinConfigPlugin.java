@@ -9,6 +9,7 @@ public final class NeoForgeMixinConfigPlugin extends MixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.endsWith(".MixinVulkanIndirectSupport") ||
                 mixinClassName.endsWith(".MixinVulkanIndirectFeatures") ||
+                mixinClassName.endsWith(".MixinReforgedResizeDescriptors") ||
                 mixinClassName.endsWith(".MixinReforgedScreenshot") ||
                 mixinClassName.endsWith(".MixinReforgedScreenshotRenderer") ||
                 mixinClassName.endsWith(".MixinReforgedScreenBlur")) {

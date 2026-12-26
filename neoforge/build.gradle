@@ -121,6 +121,15 @@ tasks.register('checkReforgedScreenshotCompat', JavaExec) {
 }
 check.dependsOn checkReforgedScreenshotCompat
 
+tasks.register('checkReforgedResizeDescriptors', JavaExec) {
+    group = 'verification'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'icyllis.modernui.mc.neoforge.ReforgedResizeDescriptorsCheck'
+    doFirst { setArgs([configurations.reforgedShutdownAudit.singleFile.absolutePath]) }
+}
+check.dependsOn checkReforgedResizeDescriptors
+
 tasks.register('checkRendererDebugInfo', JavaExec) {
     group = 'verification'
     dependsOn testClasses

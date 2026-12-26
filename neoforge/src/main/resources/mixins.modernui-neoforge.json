@@ -39,6 +39,7 @@
     "MixinGameRenderer",
     "MixinGameRendererEXT",
     "MixinReforgedPresentSemaphores",
+    "MixinReforgedResizeDescriptors",
     "MixinReforgedVulkanShutdown",
     "MixinReforgedScreenshot",
     "MixinReforgedScreenshotRenderer",
