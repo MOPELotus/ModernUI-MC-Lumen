@@ -279,7 +279,7 @@ public abstract class UIManager implements LifecycleOwner {
         } finally {
             try {
                 if (mRoot != null) {
-                    mRoot.mSurface = RefCnt.move(mRoot.mSurface);
+                    mRoot.releaseLayers();
                 }
             } catch (Throwable error) {
                 failure = IntegratedAudioShutdown.combine(failure, error);
@@ -1007,6 +1007,7 @@ public abstract class UIManager implements LifecycleOwner {
         Recording recording = frameTask.getLeft();
         @SharedPtr
         ImageProxy surface = frameTask.getRight();
+        boolean added = false;
 
         var glDevice = context.getDevice() instanceof GLDevice device ? device : null;
         GlDrawBufferState drawBufferState = null;
@@ -1020,7 +1021,6 @@ public abstract class UIManager implements LifecycleOwner {
                     mGlDrawBufferState.capture();
                     drawBufferState = mGlDrawBufferState;
                 }
-                boolean added;
                 try {
                     added = context.addTask(recording);
                 } finally {
@@ -1036,7 +1036,11 @@ public abstract class UIManager implements LifecycleOwner {
             }
 
             if (recording != null) {
-                context.submit();
+                if (context.submit() && added) {
+                    mRoot.publishLayer(surface);
+                } else {
+                    surface = RefCnt.move(surface, mRoot.getLayer());
+                }
             } else {
                 context.checkForFinishedWork();
             }
@@ -1424,6 +1428,8 @@ public abstract class UIManager implements LifecycleOwner {
         MenuHelper mContextMenuHelper;
 
         GraniteSurface mSurface;
+        @SharedPtr
+        private ImageProxy mSubmittedLayer;
         Recording mLastFrameTask;
 
         private long mLastPurgeNanos;
@@ -1593,11 +1599,22 @@ public abstract class UIManager implements LifecycleOwner {
         @SharedPtr
         private ImageProxy getLayer() {
             synchronized (mRenderLock) {
-                if (mSurface != null) {
-                    return RefCnt.create(mSurface.getBackingTarget());
-                } else {
-                    return null;
+                return RefCnt.create(mSubmittedLayer);
+            }
+        }
+
+        private void publishLayer(@RawPtr ImageProxy layer) {
+            synchronized (mRenderLock) {
+                if (mRunning && mSubmittedLayer != layer) {
+                    mSubmittedLayer = RefCnt.move(mSubmittedLayer, RefCnt.create(layer));
                 }
+            }
+        }
+
+        private void releaseLayers() {
+            synchronized (mRenderLock) {
+                mSubmittedLayer = RefCnt.move(mSubmittedLayer);
+                mSurface = RefCnt.move(mSurface);
             }
         }
 
@@ -1614,12 +1631,10 @@ public abstract class UIManager implements LifecycleOwner {
             @SharedPtr
             ImageProxy layer;
             synchronized (mRenderLock) {
-                if (mSurface != null) {
-                    layer = RefCnt.create(mSurface.getBackingTarget());
-                } else {
-                    layer = null;
-                }
                 recording = mLastFrameTask;
+                // Resizing replaces mSurface before the UI thread finishes recording its first frame.
+                // Until then, composite the last submitted image instead of the new, unwritten target.
+                layer = RefCnt.create(recording != null ? mSurface.getBackingTarget() : mSubmittedLayer);
                 mLastFrameTask = null;
                 for (int i = 0; i < mPendingRawDrawHandlerOperations.size(); i++) {
                     var operation = mPendingRawDrawHandlerOperations.get(i);
