@@ -1589,7 +1589,7 @@ public abstract class UIManager implements LifecycleOwner {
 
         private void publishLayer(@RawPtr ImageProxy layer) {
             synchronized (mRenderLock) {
-                if (mRunning && mSubmittedLayer != layer) {
+                if (mRunning && mSurface != null && mSubmittedLayer != layer) {
                     mSubmittedLayer = RefCnt.move(mSubmittedLayer, RefCnt.create(layer));
                 }
             }
