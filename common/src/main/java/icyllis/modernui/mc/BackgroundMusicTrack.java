@@ -1,6 +1,8 @@
 package icyllis.modernui.mc;
 
-/** Configures only the music player's Tracks as listener-relative background audio. */
+/** Extra controls for the local music player. */
 public interface BackgroundMusicTrack {
     void modernui$configureBackgroundPlayback();
+
+    boolean modernui$isAtEnd();
 }

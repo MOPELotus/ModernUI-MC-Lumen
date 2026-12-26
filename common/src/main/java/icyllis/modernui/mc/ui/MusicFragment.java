@@ -47,6 +47,7 @@ public class MusicFragment extends Fragment {
     private Button mTitleButton;
     private MusicControlButton mPlayButton;
     private SeekLayout mSeekLayout;
+    private final Runnable mRefreshProgress = this::updateProgress;
 
     private MusicControlButton mMuteButton;
     private SeekBar mVolumeBar;
@@ -67,14 +68,11 @@ public class MusicFragment extends Fragment {
                         mSpectrumDrawable::updateAmplitudes
                 );
                 track.play();
-                updatePlayButton();
             } else {
-                updatePlayButton();
                 Toast.makeText(requireContext(),
                         "Failed to open Ogg Vorbis file", Toast.LENGTH_SHORT).show();
             }
-            var trackName = mMusicPlayer.getTrackName();
-            mTitleButton.setText(Objects.requireNonNullElse(trackName, "Play A Music!"));
+            updateTrack();
         });
     }
 
@@ -114,10 +112,9 @@ public class MusicFragment extends Fragment {
                         String path = MusicPlayer.openDialogGet();
                         if (path != null) {
                             mMusicPlayer.replaceTrack(Path.of(path));
+                            updateTrack();
                         }
                     });
-                    var trackName = mMusicPlayer.getTrackName();
-                    button.setText(Objects.requireNonNullElse(trackName, "Play A Music!"));
                     button.setMinWidth(button.dp(200));
                     mTitleButton = button;
 
@@ -132,12 +129,11 @@ public class MusicFragment extends Fragment {
                         } else {
                             mMusicPlayer.play();
                         }
-                        updatePlayButton();
+                        updateProgress();
                     });
                     button.setPadding(0, 0, 0, 0);
                     button.setMinWidth(button.dp(160));
                     mPlayButton = button;
-                    updatePlayButton();
 
                     row.addView(button, WRAP_CONTENT, WRAP_CONTENT);
                 }
@@ -197,7 +193,7 @@ public class MusicFragment extends Fragment {
                 var seekLayout = new SeekLayout(context, 12);
                 mSeekLayout = seekLayout;
 
-                seekLayout.post(this::updateProgress);
+                updateTrack();
                 seekLayout.mSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                     boolean mPlaying;
 
@@ -212,6 +208,7 @@ public class MusicFragment extends Fragment {
 
                     @Override
                     public void onStartTrackingTouch(SeekBar seekBar) {
+                        Core.getUiHandler().removeCallbacks(mRefreshProgress);
                         mPlaying = mMusicPlayer.isPlaying();
                         if (mPlaying) {
                             mMusicPlayer.pause();
@@ -224,6 +221,7 @@ public class MusicFragment extends Fragment {
                         if (mPlaying) {
                             mMusicPlayer.play();
                         }
+                        updateProgress();
                     }
                 });
 
@@ -241,6 +239,7 @@ public class MusicFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        Core.getUiHandler().removeCallbacks(mRefreshProgress);
         super.onDestroyView();
         mTitleButton = null;
         mPlayButton = null;
@@ -253,28 +252,34 @@ public class MusicFragment extends Fragment {
     @Override
     public void onDetach() {
         super.onDetach();
+        mMusicPlayer.setOnTrackLoadCallback(null);
         mMusicPlayer.setAnalyzerCallback(null, null);
         if (!mMusicPlayer.isPlaying()) {
             mMusicPlayer.clearTrack();
         }
     }
 
-    private void updateProgress() {
-        if (mSeekLayout == null)
-            return;
-        updatePlayButton();
-        if (mMusicPlayer.isPlaying()) {
-            float time = mMusicPlayer.getTrackTime();
-            float length = mMusicPlayer.getTrackLength();
-            mSeekLayout.mMinText.setText(formatTime((int) time));
-            mSeekLayout.mSeekBar.setProgress((int) (time / length * 10000));
-            mSeekLayout.mMaxText.setText(formatTime((int) length));
-        }
-        mSeekLayout.postDelayed(this::updateProgress, 200);
+    private void updateTrack() {
+        mTitleButton.setText(Objects.requireNonNullElse(mMusicPlayer.getTrackName(), "Play A Music!"));
+        mPlayButton.setEnabled(mMusicPlayer.hasTrack());
+        mSeekLayout.mSeekBar.setEnabled(mMusicPlayer.getTrackLength() > 0);
+        mSeekLayout.mMaxText.setText(formatTime((int) mMusicPlayer.getTrackLength()));
+        updateProgress();
     }
 
-    private void updatePlayButton() {
-        mPlayButton.setControlIcon(mMusicPlayer.isPlaying() ? MusicControlButton.PAUSE : MusicControlButton.PLAY);
+    private void updateProgress() {
+        if (mSeekLayout == null) return;
+        // Read the final position even after playback stops. Suspend polling during a drag.
+        Core.getUiHandler().removeCallbacks(mRefreshProgress);
+        boolean playing = mMusicPlayer.isPlaying();
+        mPlayButton.setControlIcon(playing ? MusicControlButton.PAUSE : MusicControlButton.PLAY);
+        float length = mMusicPlayer.getTrackLength();
+        float time = Math.min(mMusicPlayer.getTrackTime(), length);
+        mSeekLayout.mMinText.setText(formatTime((int) time));
+        mSeekLayout.mSeekBar.setProgress(length > 0 ? (int) (time / length * 10000) : 0);
+        if (playing) {
+            Core.getUiHandler().postDelayed(mRefreshProgress, 200);
+        }
     }
 
     private void updateMuteButton() {
