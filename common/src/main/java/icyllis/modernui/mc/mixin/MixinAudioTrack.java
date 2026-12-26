@@ -28,6 +28,7 @@ public abstract class MixinAudioTrack implements BackgroundMusicTrack {
     @Shadow private int[] mBuffers;
     @Shadow private ShortBuffer mClientBuffer;
     @Shadow private int mClientState;
+    @Shadow private int mBaseSampleOffset;
     @Shadow private FFT mFFT;
     @Shadow private Consumer<FFT> mFFTCallback;
     @Shadow private float[] mMixedSamples;
@@ -35,6 +36,12 @@ public abstract class MixinAudioTrack implements BackgroundMusicTrack {
 
     @Unique private boolean modernui$closed;
     @Unique private Throwable modernui$closeFailure;
+
+    @Override
+    public synchronized boolean modernui$isAtEnd() {
+        // Match Track.play()'s rewind condition. The last reported time can be short of the duration.
+        return !modernui$closed && mClientState == 0 && mBaseSampleOffset != 0;
+    }
 
     @Override
     public synchronized void modernui$configureBackgroundPlayback() {
