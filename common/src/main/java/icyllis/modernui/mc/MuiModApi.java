@@ -372,13 +372,12 @@ public abstract class MuiModApi {
 
     /**
      * Post a runnable to be executed asynchronously (no barrier) on UI thread.
-     * This method is equivalent to calling {@link Core#getUiHandlerAsync()},
-     * but {@link Core} is not a public API.
+     * Updates are ignored before the UI queue is ready and once shutdown begins.
      *
      * @param r the Runnable that will be executed
      */
     public static void postToUiThread(@Nonnull Runnable r) {
-        Core.getUiHandlerAsync().post(r);
+        UIManager.postUiTask(Core.getUiHandlerAsync(), r);
     }
 
     public static int calcGuiScales() {
