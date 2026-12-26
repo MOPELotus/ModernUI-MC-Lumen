@@ -69,15 +69,15 @@ public final class MiSansSetup extends Fragment {
             exit.setEnabled(false);
             CompletableFuture.runAsync(() -> {
                 try {
-                    MiSansInstaller.install(directory, text -> status.post(() -> status.setText(text)));
-                    status.post(() -> {
+                    MiSansInstaller.install(directory, text -> MuiModApi.postToUiThread(() -> status.setText(text)));
+                    MuiModApi.postToUiThread(() -> {
                         status.setText("四套字体已安装并校验完成。\n请退出并重新启动客户端。");
                         exit.setText("退出并手动重启");
                         exit.setEnabled(true);
                     });
                 } catch (Exception e) {
                     ModernUIMod.LOGGER.error("MiSans installation failed", e);
-                    status.post(() -> {
+                    MuiModApi.postToUiThread(() -> {
                         status.setText("安装失败：" + e.getMessage() + "\n请检查网络后重试。");
                         download.setText("重试下载");
                         download.setEnabled(true);
