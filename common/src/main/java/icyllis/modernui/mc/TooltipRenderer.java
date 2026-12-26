@@ -602,7 +602,6 @@ public final class TooltipRenderer implements ScrollController.IListener {
                     tooltipX -= 28 + tooltipWidth;
                 }
             }
-            partialX = (tooltipX - (int) tooltipX);
 
             tooltipY = mouseY - TOOLTIP_SPACE + partialY;
             if (tooltipY + tooltipHeight + 6 > screenHeight) {
@@ -614,6 +613,18 @@ public final class TooltipRenderer implements ScrollController.IListener {
             partialY = (tooltipY - (int) tooltipY);
 
             maxScroll = 6 + tooltipHeight + 6 - screenHeight;
+        }
+
+        if (positioner == null || positioner instanceof DefaultTooltipPositioner) {
+            // Clamp after choosing a side so a fractional cursor or an outer stroke
+            // at the edge doesn't flip an otherwise fitting tooltip across the screen.
+            int inset = H_BORDER + (sRoundedShapes ? (int) Math.ceil(sBorderWidth * 0.5f) : 1);
+            if (tooltipWidth <= screenWidth - 2 * inset) {
+                // Scaled screen widths round up, so the last GUI unit may be only partly visible.
+                int maxX = Math.max(inset, screenWidth - tooltipWidth - inset - 1);
+                tooltipX = MathUtil.clamp(tooltipX, inset, maxX);
+            }
+            partialX = tooltipX - (int) tooltipX;
         }
 
         if (maxScroll > 0) {
