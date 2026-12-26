@@ -75,6 +75,9 @@ public class DashboardFragment extends Fragment {
             sChangelogs = new Changelogs(Core.getUiThreadExecutor());
         }
         var layout = new FrameLayout(context);
+        var page = new LinearLayout(context);
+        page.setOrientation(LinearLayout.VERTICAL);
+        layout.addView(page, MATCH_PARENT, MATCH_PARENT);
         var value = new TypedValue();
         Markflow markflow; {
             var builder = Markflow.builder(context);
@@ -213,17 +216,16 @@ public class DashboardFragment extends Fragment {
             var sv = new ScrollView(context);
             var params = new ScrollView.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER_HORIZONTAL);
             sv.addView(content, params);
-            layout.addView(sv);
+            page.addView(sv, new LinearLayout.LayoutParams(MATCH_PARENT, 0, 1));
         }
 
         {
             var tv = new TextView(getContext());
             tv.setTextSize(12);
             tv.setText("Copyright © 2019-2026 BloCamLimb. All rights reserved.");
-            var params = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;
-            layout.addView(tv, params);
+            var params = new LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
+            params.gravity = Gravity.CENTER_HORIZONTAL;
+            page.addView(tv, params);
         }
 
         var transition = new LayoutTransition();
