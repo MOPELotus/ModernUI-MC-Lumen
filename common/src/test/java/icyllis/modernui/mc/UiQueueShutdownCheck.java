@@ -3,6 +3,7 @@ package icyllis.modernui.mc;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 
 /** Standalone regression check for queue-drain ordering; no renderer or Minecraft required. */
 public final class UiQueueShutdownCheck {
@@ -13,7 +14,33 @@ public final class UiQueueShutdownCheck {
         if (!value) throw new AssertionError(message);
     }
 
-    public static void main(String[] args) {
+    private static void checkTermination() throws InterruptedException {
+        var release = new CountDownLatch(1);
+        Thread ui = new Thread(() -> {
+            try {
+                release.await();
+                Thread.sleep(1250);
+            } catch (InterruptedException error) {
+                throw new AssertionError(error);
+            }
+        }, "Slow UI teardown");
+        ui.start();
+        try {
+            Thread.currentThread().interrupt();
+            UiQueueShutdown.awaitTermination(ui);
+            throw new AssertionError("interrupted join must prevent audio shutdown");
+        } catch (IllegalStateException failure) {
+            check(failure.getCause() instanceof InterruptedException, "join failure retains its cause");
+            check(Thread.interrupted(), "join failure restores interrupt status");
+        } finally {
+            release.countDown();
+        }
+        UiQueueShutdown.awaitTermination(ui);
+        check(!ui.isAlive(), "audio shutdown must wait for slow UI teardown");
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        checkTermination();
         int[] phases = {0, 1, 2, 3};
         boolean[] queued = {true, true, true, true};
         int[] deadQueuePosts = {0};
