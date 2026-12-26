@@ -331,10 +331,10 @@ public class PreferencesFragment extends Fragment {
                     .create(list, 4);
             new IntegerOption(context, "modernui.center.view.minimumFlingVelocity",
                      1, Config.CLIENT.mMinimumFlingVelocity, onChanged)
-                    .create(list, 4);
+                    .create(list, 5);
             new IntegerOption(context, "modernui.center.view.maximumFlingVelocity",
                      1, Config.CLIENT.mMaximumFlingVelocity, onChanged)
-                    .create(list, 4);
+                    .create(list, 5);
             new FloatOption(context, "modernui.center.view.scrollFriction",
                     Config.CLIENT.mScrollFriction, 1000, onChanged)
                     .create(list, 6);
@@ -1243,14 +1243,14 @@ public class PreferencesFragment extends Fragment {
         @NonNull
         public LinearLayout create(@Nullable ViewGroup parent, int maxLength) {
             int curValue = getter.get();
-            int steps = (maxValue - minValue) / stepSize;
-            if (steps <= 200) {
+            long steps = ((long) maxValue - minValue) / stepSize;
+            if (steps > 0 && steps <= 200) {
                 slider = addSliderToLayout(layout, steps <= 10);
-                slider.setMax(steps);
-                slider.setProgress((curValue - minValue) / stepSize);
+                slider.setMax((int) steps);
+                slider.setProgress(progressFor(curValue));
                 slider.setOnSeekBarChangeListener(this);
             }
-            InputFilter digitsFilter = DigitsInputFilter.getInstance((Locale) null);
+            InputFilter digitsFilter = DigitsInputFilter.getInstance(null, minValue < 0, false);
             if (maxLength > 0) {
                 input.setFilters(digitsFilter,
                         new InputFilter.LengthFilter(maxLength));
@@ -1261,7 +1261,6 @@ public class PreferencesFragment extends Fragment {
             input.setOnFocusChangeListener(this);
             input.setMinWidth(slider != null ? slider.dp(60) : input.dp(80));
             if (hasDefaultValue) {
-                defaultValue = (defaultValue / stepSize) * stepSize;
                 layout.setOnCreateContextMenuListener(this);
             }
             if (parent != null) {
@@ -1282,36 +1281,40 @@ public class PreferencesFragment extends Fragment {
                 } catch (NumberFormatException e) {
                     newValue = hasDefaultValue ? defaultValue : minValue;
                 }
-                replaceText(v, Integer.toString(newValue));
-                if (newValue != getter.get()) {
-                    setter.accept(newValue);
-                    if (slider != null) {
-                        int curProgress = (newValue - minValue) / stepSize;
-                        slider.setProgress(curProgress, true);
-                    }
-                    if (onChanged != null) {
-                        onChanged.run();
-                    }
-                }
+                applyValue(newValue);
+            }
+        }
+
+        private int progressFor(int value) {
+            return (int) Math.round(((long) value - minValue) / (double) stepSize);
+        }
+
+        private void applyValue(int value) {
+            int previous = getter.get();
+            if (value != previous) {
+                setter.accept(value);
+            }
+            // The setter may normalize the input (for example, MiSans weights).
+            int applied = getter.get();
+            replaceText(input, Integer.toString(applied));
+            if (slider != null) {
+                slider.setProgress(progressFor(applied), true);
+            }
+            if (applied != previous && onChanged != null) {
+                onChanged.run();
             }
         }
 
         @Override
         public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-            int newValue = seekBar.getProgress() * stepSize + minValue;
-            replaceText(input, Integer.toString(newValue));
+            if (fromUser) {
+                replaceText(input, Integer.toString(progress * stepSize + minValue));
+            }
         }
 
         @Override
         public void onStopTrackingTouch(SeekBar seekBar) {
-            int newValue = seekBar.getProgress() * stepSize + minValue;
-            if (newValue != getter.get()) {
-                setter.accept(newValue);
-                replaceText(input, Integer.toString(newValue));
-                if (onChanged != null) {
-                    onChanged.run();
-                }
-            }
+            applyValue(seekBar.getProgress() * stepSize + minValue);
         }
 
         @Override
@@ -1319,8 +1322,7 @@ public class PreferencesFragment extends Fragment {
                                         ContextMenu.ContextMenuInfo menuInfo) {
             boolean canReset;
             if (slider != null) {
-                int curValue = slider.getProgress() * stepSize + minValue;
-                canReset = curValue != defaultValue;
+                canReset = getter.get() != defaultValue;
             } else {
                 try {
                     int curValue = Integer.parseInt(input.getText().toString());
@@ -1337,15 +1339,7 @@ public class PreferencesFragment extends Fragment {
         @Override
         public boolean onMenuItemClick(@NonNull MenuItem item) {
             if (item.getItemId() == ID_RESET_TO_DEFAULT) {
-                replaceText(input, Integer.toString(defaultValue));
-                setter.accept(defaultValue);
-                if (slider != null) {
-                    int newProgress = (defaultValue - minValue) / stepSize;
-                    slider.setProgress(newProgress, true);
-                }
-                if (onChanged != null) {
-                    onChanged.run();
-                }
+                applyValue(defaultValue);
                 return true;
             }
             return false;
@@ -1421,6 +1415,7 @@ public class PreferencesFragment extends Fragment {
         protected double denominator = Double.NaN;
 
         protected double defaultValue = Double.NaN;
+        private int inputLength;
 
         public FloatOption(Context context, String name,
                            Supplier<Double> getter,
@@ -1492,6 +1487,7 @@ public class PreferencesFragment extends Fragment {
 
         @NonNull
         public LinearLayout create(@Nullable ViewGroup parent, int maxLength) {
+            inputLength = maxLength;
             double curValue = getter.get();
             if (!Double.isNaN(denominator)) {
                 int steps = (int) Math.round((maxValue - minValue) * denominator);
@@ -1511,13 +1507,10 @@ public class PreferencesFragment extends Fragment {
             } else {
                 input.setFilters(digitsFilter);
             }
-            input.setText(floatValueToString(curValue, denominator));
+            input.setText(formatValue(curValue));
             input.setOnFocusChangeListener(this);
             input.setMinWidth(slider != null ? slider.dp(60) : input.dp(80));
             if (!Double.isNaN(defaultValue)) {
-                if (!Double.isNaN(denominator)) {
-                    defaultValue = Math.round(defaultValue * denominator) / denominator;
-                }
                 layout.setOnCreateContextMenuListener(this);
             }
             if (parent != null) {
@@ -1531,6 +1524,8 @@ public class PreferencesFragment extends Fragment {
             assert view == input;
             if (!hasFocus) {
                 EditText v = (EditText) view;
+                // Do not write a rounded approximation back on a focus-only visit.
+                if (formatValue(getter.get()).contentEquals(v.getText())) return;
                 double newValue;
                 try {
                     newValue = MathUtil.clamp(Double.parseDouble(v.getText().toString()),
@@ -1541,36 +1536,40 @@ public class PreferencesFragment extends Fragment {
                 if (Double.isNaN(newValue)) {
                     newValue = minValue;
                 }
-                replaceText(v, floatValueToString(newValue, denominator));
-                if (newValue != getter.get()) {
-                    setter.accept(newValue);
-                    if (slider != null) {
-                        int curProgress = (int) Math.round((newValue - minValue) * denominator);
-                        slider.setProgress(curProgress, true);
-                    }
-                    if (onChanged != null) {
-                        onChanged.run();
-                    }
-                }
+                applyValue(newValue);
             }
+        }
+
+        private void applyValue(double value) {
+            double previous = getter.get();
+            if (value != previous) {
+                setter.accept(value);
+            }
+            double applied = getter.get();
+            replaceText(input, formatValue(applied));
+            if (slider != null) {
+                slider.setProgress((int) Math.round((applied - minValue) * denominator), true);
+            }
+            if (applied != previous && onChanged != null) {
+                onChanged.run();
+            }
+        }
+
+        private double valueFor(int progress) {
+            // A float lower bound widened to double can put the last tick just above the maximum.
+            return MathUtil.clamp(progress / denominator + minValue, minValue, maxValue);
         }
 
         @Override
         public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-            double newValue = seekBar.getProgress() / denominator + minValue;
-            replaceText(input, floatValueToString(newValue, denominator));
+            if (fromUser) {
+                replaceText(input, formatValue(valueFor(progress)));
+            }
         }
 
         @Override
         public void onStopTrackingTouch(SeekBar seekBar) {
-            double newValue = seekBar.getProgress() / denominator + minValue;
-            if (newValue != getter.get()) {
-                setter.accept(newValue);
-                replaceText(input, floatValueToString(newValue, denominator));
-                if (onChanged != null) {
-                    onChanged.run();
-                }
-            }
+            applyValue(valueFor(seekBar.getProgress()));
         }
 
         @Override
@@ -1578,8 +1577,7 @@ public class PreferencesFragment extends Fragment {
                                         ContextMenu.ContextMenuInfo menuInfo) {
             boolean canReset;
             if (slider != null) {
-                double curValue = slider.getProgress() / denominator + minValue;
-                canReset = curValue != defaultValue;
+                canReset = getter.get() != defaultValue;
             } else {
                 try {
                     double curValue = Double.parseDouble(input.getText().toString());
@@ -1596,24 +1594,28 @@ public class PreferencesFragment extends Fragment {
         @Override
         public boolean onMenuItemClick(@NonNull MenuItem item) {
             if (item.getItemId() == ID_RESET_TO_DEFAULT) {
-                replaceText(input, floatValueToString(defaultValue, denominator));
-                setter.accept(defaultValue);
-                if (slider != null) {
-                    int newProgress = (int) Math.round((defaultValue - minValue) * denominator);
-                    slider.setProgress(newProgress, true);
-                }
-                if (onChanged != null) {
-                    onChanged.run();
-                }
+                applyValue(defaultValue);
                 return true;
             }
             return false;
         }
 
-        private static String floatValueToString(double value, double denominator) {
-            if (Double.isNaN(denominator))
-                return Double.toString(value);
-            return Double.toString(Math.round(value * denominator) / denominator);
+        private String formatValue(double value) {
+            // Keep typed precision when it fits, even between slider ticks.
+            String text = compactValue(value);
+            if (inputLength <= 0 || text.length() <= inputLength || Double.isNaN(denominator)) {
+                return text;
+            }
+            return compactValue(Math.round(value * denominator) / denominator);
+        }
+
+        private String compactValue(double value) {
+            String text = Double.toString(value);
+            if (text.length() == inputLength + 1) {
+                if (text.startsWith("0.")) return text.substring(1);
+                if (text.startsWith("-0.")) return "-" + text.substring(2);
+            }
+            return text;
         }
     }
 
