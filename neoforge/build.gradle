@@ -143,6 +143,14 @@ test {
     failOnNoDiscoveredTests = false
 }
 
+tasks.register('checkKeyBinding', JavaExec) {
+    group = 'verification'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'icyllis.modernui.mc.test.KeyBindingCheck'
+}
+check.dependsOn checkKeyBinding
+
 tasks.register('checkZoomVisibility', JavaExec) {
     group = 'verification'
     dependsOn testClasses
