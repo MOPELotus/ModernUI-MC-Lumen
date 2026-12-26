@@ -59,6 +59,15 @@ tasks.register('checkTooltipUniforms', JavaExec) {
 
 check.dependsOn checkTooltipUniforms
 
+tasks.register('checkSpectrumBands', JavaExec) {
+    group = 'verification'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'icyllis.modernui.mc.ui.SpectrumBandsCheck'
+}
+
+check.dependsOn checkSpectrumBands
+
 tasks.register('checkTextMarquee', JavaExec) {
     group = 'verification'
     description = 'Checks continuous text movement, filtering and Canvas cache reuse without a GPU.'
