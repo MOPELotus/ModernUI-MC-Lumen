@@ -36,6 +36,7 @@ import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Rarity;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
 import javax.annotation.Nullable;
 
@@ -60,7 +61,25 @@ public final class MuiForgeApi extends MuiModApi {
     @Override
     public boolean isKeyBindingMatches(KeyMapping keyMapping, KeyEvent keyEvent) {
         InputConstants.Key key = InputConstants.getKey(keyEvent);
-        return keyMapping.isActiveAndMatches(key);
+        if (key == InputConstants.UNKNOWN || !key.equals(keyMapping.getKey())) {
+            return false;
+        }
+        var context = keyMapping.getKeyConflictContext();
+        if (!context.isActive()) {
+            return false;
+        }
+        // SDL may process a modifier release in the same poll as this press.
+        // Match the modifiers captured with the press instead of polling the keyboard again.
+        return switch (keyMapping.getKeyModifier()) {
+            case CONTROL -> keyEvent.hasControlDown();
+            case CONTROL_OR_COMMAND -> keyEvent.hasControlDownWithQuirk();
+            case SHIFT -> keyEvent.hasShiftDown();
+            case ALT -> keyEvent.hasAltDown();
+            // NeoForge allows extra modifiers for unmodified in-game and universal bindings.
+            case NONE -> context.conflicts(KeyConflictContext.IN_GAME) ||
+                    !(keyEvent.hasControlDown() || keyEvent.hasControlDownWithQuirk() ||
+                            keyEvent.hasShiftDown() || keyEvent.hasAltDown());
+        };
     }
 
     @Override

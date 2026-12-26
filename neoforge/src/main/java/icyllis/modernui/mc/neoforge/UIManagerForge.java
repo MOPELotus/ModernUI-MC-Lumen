@@ -18,7 +18,6 @@
 
 package icyllis.modernui.mc.neoforge;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import icyllis.modernui.annotation.MainThread;
 import icyllis.modernui.annotation.RenderThread;
 import icyllis.modernui.core.Core;
@@ -141,8 +140,7 @@ public final class UIManagerForge extends UIManager implements LifecycleOwner {
             if (screen == null ||
                     screen.shouldCloseOnEsc() ||
                     screen instanceof TitleScreen) {
-                InputConstants.Key key = InputConstants.getKey(event);
-                if (OPEN_CENTER_KEY.isActiveAndMatches(key)) {
+                if (MuiModApi.get().isKeyBindingMatches(OPEN_CENTER_KEY, event)) {
                     open(new CenterFragment2());
                     return;
                 }
