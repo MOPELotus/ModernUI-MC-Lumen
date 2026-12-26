@@ -61,6 +61,7 @@ import icyllis.modernui.view.MenuItem;
 import icyllis.modernui.view.OneShotPreDrawListener;
 import icyllis.modernui.view.View;
 import icyllis.modernui.view.ViewGroup;
+import icyllis.modernui.view.ViewTreeObserver;
 import icyllis.modernui.widget.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
@@ -95,18 +96,66 @@ public class PreferencesFragment extends Fragment {
         Config.TEXT.reload();
     };
 
+    private ViewPager mPager;
+    private int mPage;
+    private float mViewDensity;
+    private float mScrollDp = -1;
+
+    @Override
+    public void onDestroyView() {
+        mPage = mPager.getCurrentItem();
+        View page = mPager.findViewWithTag(mPage);
+        mScrollDp = page != null ? page.getScrollY() / mViewDensity : 0;
+        mPager = null;
+        super.onDestroyView();
+    }
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable DataSet savedInstanceState) {
         var context = requireContext();
         var base = new FrameLayout(context);
-        var pager = new ViewPager(context);
+        mViewDensity = context.getResources().getDisplayMetrics().density;
+        var pager = new ViewPager(context) {
+            @Override
+            protected void onAttachedToWindow() {
+                super.onAttachedToWindow();
+                if (mScrollDp < 0) {
+                    return;
+                }
+                var observer = getViewTreeObserver();
+                observer.addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+                    @Override
+                    public boolean onPreDraw() {
+                        if (!isAttachedToWindow()) {
+                            observer.removeOnPreDrawListener(this);
+                            return true;
+                        }
+                        // The first measurement selects page zero. Lay out the saved page before drawing.
+                        if (getCurrentItem() != mPage) {
+                            setCurrentItem(mPage, false);
+                            return false;
+                        }
+                        observer.removeOnPreDrawListener(this);
+                        View page = findViewWithTag(mPage);
+                        if (page != null) {
+                            page.scrollTo(0, dp(mScrollDp));
+                        }
+                        return true;
+                    }
+                });
+            }
+        };
+        mPager = pager;
         {
             pager.setAdapter(this.new PreferencesAdapter());
             pager.setFocusableInTouchMode(true);
             pager.setKeyboardNavigationCluster(true);
 
             OneShotPreDrawListener.add(pager, () -> {
+                if (mScrollDp >= 0) {
+                    return;
+                }
                 var animator = ObjectAnimator.ofFloat(pager,
                         View.ROTATION_Y, pager.isLayoutRtl() ? -45 : 45, 0);
                 animator.setInterpolator(MotionEasingUtils.MOTION_EASING_EMPHASIZED);
