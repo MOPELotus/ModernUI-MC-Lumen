@@ -137,7 +137,7 @@ public class MusicPlayer {
             if (mOnTrackLoadCallback != null) {
                 mOnTrackLoadCallback.accept(track);
             }
-        }, Core.getUiThreadExecutor());
+        }, MuiModApi::postToUiThread);
     }
 
     private static Track loadTrack(Path path) throws IOException {
