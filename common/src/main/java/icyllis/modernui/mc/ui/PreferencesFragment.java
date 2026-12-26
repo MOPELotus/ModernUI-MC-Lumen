@@ -58,6 +58,7 @@ import icyllis.modernui.view.Gravity;
 import icyllis.modernui.view.LayoutInflater;
 import icyllis.modernui.view.Menu;
 import icyllis.modernui.view.MenuItem;
+import icyllis.modernui.view.MotionEvent;
 import icyllis.modernui.view.OneShotPreDrawListener;
 import icyllis.modernui.view.View;
 import icyllis.modernui.view.ViewGroup;
@@ -1181,11 +1182,34 @@ public class PreferencesFragment extends Fragment {
         return layout;
     }
 
+    static final class PreferenceSlider extends SeekBar {
+        PreferenceSlider(Context context, boolean discrete) {
+            super(context, null, null, discrete
+                    ? R.style.Widget_Material3_SeekBar_Discrete_Slider
+                    : R.style.Widget_Material3_SeekBar_Slider);
+        }
+
+        @Override
+        public boolean onTouchEvent(@NonNull MotionEvent event) {
+            boolean handled = super.onTouchEvent(event);
+            if (handled && event.getAction() == MotionEvent.ACTION_DOWN) {
+                // In a ScrollView, SeekBar waits for the first move to claim the drag.
+                // Block paging now, leaving the intervening ScrollView free to scroll vertically.
+                for (var parent = getParent(); parent != null; parent = parent.getParent()) {
+                    if (parent instanceof ViewPager pager) {
+                        pager.requestDisallowInterceptTouchEvent(true);
+                        break;
+                    }
+                }
+            }
+            return handled;
+        }
+    }
+
     @NonNull
     private static SeekBar addSliderToLayout(@NonNull LinearLayout layout,
                                              boolean discrete) {
-        var slider = new SeekBar(layout.getContext(), null, null,
-                discrete ? R.style.Widget_Material3_SeekBar_Discrete_Slider : R.style.Widget_Material3_SeekBar_Slider);
+        var slider = new PreferenceSlider(layout.getContext(), discrete);
         slider.setId(R.id.button2);
         slider.setUserAnimationEnabled(true);
         var params = new LinearLayout.LayoutParams(slider.dp(210), WRAP_CONTENT);
