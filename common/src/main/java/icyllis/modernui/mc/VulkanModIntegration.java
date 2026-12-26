@@ -196,6 +196,37 @@ public final class VulkanModIntegration {
 
     /** Borrowed Arc image registered in the old Minecraft texture-id namespace. */
     public static final class Layer implements AutoCloseable {
+        // Reforged stores a GL owner and mip level alongside the image. Restoring just the
+        // image loses the owner, so replacing or deleting its GL texture leaves a stale binding.
+        private static final Class<?> SELECTOR = type("net.vulkanmod.vulkan.texture.VTextureSelector");
+        private static final Method CAPTURE;
+        private static final Method RESTORE;
+        private static final Object[] UNIT_ZERO_MASK = {1L};
+        private static final Object[] NO_ARGS = {};
+
+        static {
+            Method capture, restore;
+            try {
+                capture = SELECTOR.getMethod("captureBindings", long.class);
+                restore = capture.getReturnType().getMethod("restore");
+            } catch (NoSuchMethodException unavailable) {
+                // Fabric VulkanMod 0.6.7 stores only the image.
+                capture = restore = null;
+            }
+            CAPTURE = capture;
+            RESTORE = restore;
+        }
+
+        private static Object captureTexture() throws ReflectiveOperationException {
+            return CAPTURE != null ? CAPTURE.invoke(null, UNIT_ZERO_MASK)
+                    : call(SELECTOR, null, "getBoundTexture", new Class<?>[]{int.class}, 0);
+        }
+
+        private static void restoreTexture(Object previous) throws ReflectiveOperationException {
+            if (RESTORE != null) RESTORE.invoke(previous, NO_ARGS);
+            else call(SELECTOR, null, "bindTexture", new Class<?>[]{int.class, Api.IMAGE}, 0, previous);
+        }
+
         private final VulkanImage source;
         private final Object image;
         private int textureId;
@@ -248,25 +279,25 @@ public final class VulkanModIntegration {
                     ? "getFastBlitPipeline" : "getGlFramebufferBlitPipeline", new Class<?>[0]);
             Class<?> pipelineType = type("net.vulkanmod.vulkan.shader.Pipeline");
             Class<?> graphicsType = type("net.vulkanmod.vulkan.shader.GraphicsPipeline");
-            Class<?> selector = type("net.vulkanmod.vulkan.texture.VTextureSelector");
-            Object previousTexture = call(selector, null, "getBoundTexture", new Class<?>[]{int.class}, 0);
             Class<?> renderSystem = type("net.vulkanmod.vulkan.VRenderSystem");
             Field topology = field(renderSystem, "topology");
             int previousTopology = (int) get(topology, null);
             try {
-                topology.setInt(null, VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
-                call(selector, null, "bindTexture", new Class<?>[]{int.class, Api.IMAGE}, 0, image);
-                Object renderer = call(Api.RENDERER, null, "getInstance", new Class<?>[0]);
-                call(Api.RENDERER, renderer, "bindGraphicsPipeline", new Class<?>[]{graphicsType}, pipeline);
-                call(Api.RENDERER, renderer, "uploadAndBindUBOs", new Class<?>[]{pipelineType}, pipeline);
-                VkCommandBuffer cb = (VkCommandBuffer) call(Api.RENDERER, null, "getCommandBuffer", new Class<?>[0]);
-                vkCmdDraw(cb, 3, 1, 0, 0);
-            } catch (IllegalAccessException e) {
-                throw new IllegalStateException(e);
-            } finally {
-                call(selector, null, "bindTexture", new Class<?>[]{int.class, Api.IMAGE}, 0, previousTexture);
-                try { topology.setInt(null, previousTopology); }
-                catch (IllegalAccessException e) { throw new IllegalStateException(e); }
+                Object previousTexture = captureTexture();
+                try {
+                    topology.setInt(null, VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
+                    call(SELECTOR, null, "bindTexture", new Class<?>[]{int.class, Api.IMAGE}, 0, image);
+                    Object renderer = call(Api.RENDERER, null, "getInstance", new Class<?>[0]);
+                    call(Api.RENDERER, renderer, "bindGraphicsPipeline", new Class<?>[]{graphicsType}, pipeline);
+                    call(Api.RENDERER, renderer, "uploadAndBindUBOs", new Class<?>[]{pipelineType}, pipeline);
+                    VkCommandBuffer cb = (VkCommandBuffer) call(Api.RENDERER, null, "getCommandBuffer", new Class<?>[0]);
+                    vkCmdDraw(cb, 3, 1, 0, 0);
+                } finally {
+                    try { restoreTexture(previousTexture); }
+                    finally { topology.setInt(null, previousTopology); }
+                }
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("Cannot preserve VulkanMod composite state", e);
             }
         }
 
