@@ -17,8 +17,11 @@ printf '%s\n' 'package icyllis.arc3d.opengl; public class GLTexture extends icyl
 javac -encoding UTF-8 -d "$work/classes" $(find "$work/src" -name '*.java') \
  "$root/common/src/main/java/icyllis/modernui/mc/mixin/MixinSpanSet.java" \
  "$root/common/src/main/java/icyllis/modernui/mc/mixin/MixinGLTexture.java" \
+ "$root/common/src/main/java/icyllis/modernui/mc/ui/DashboardChangelog.java" \
+ "$root/common/src/test/fixtures/DashboardChangelogCheck.java" \
  "$root/common/src/test/fixtures/CoreBoundaryCheck.java"
 java -cp "$work/classes" icyllis.modernui.mc.CoreBoundaryCheck
+(cd "$root" && java -cp "$work/classes" icyllis.modernui.mc.ui.DashboardChangelogCheck)
 for jar in "$@";do
  mkdir -p "$work/actual"
  : "${ASM_CP:?Set ASM_CP to the Minecraft ASM and ASM-tree JAR classpath (9.9+)}"
