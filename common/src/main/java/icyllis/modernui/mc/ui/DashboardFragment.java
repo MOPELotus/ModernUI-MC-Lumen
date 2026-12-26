@@ -18,6 +18,7 @@
 
 package icyllis.modernui.mc.ui;
 
+import icyllis.modernui.ModernUI;
 import icyllis.modernui.R;
 import icyllis.modernui.animation.LayoutTransition;
 import icyllis.modernui.annotation.NonNull;
@@ -43,13 +44,8 @@ import icyllis.modernui.view.*;
 import icyllis.modernui.widget.*;
 import net.minecraft.client.resources.language.I18n;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.lang.ref.WeakReference;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -71,18 +67,13 @@ public class DashboardFragment extends Fragment {
     private TextView mArtView;
 
     @Override
-    public void onAttach(@NonNull Context context) {
-        super.onAttach(context);
-
-        if (sChangelogs == null) {
-            sChangelogs = new Changelogs(Core.getUiThreadExecutor());
-        }
-    }
-
-    @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable DataSet savedInstanceState) {
         var context = requireContext();
+        String file = DashboardChangelog.fileName(ModernUI.getSelectedLocale());
+        if (sChangelogs == null || !file.equals(sChangelogs.file)) {
+            sChangelogs = new Changelogs(Core.getUiThreadExecutor());
+        }
         var layout = new FrameLayout(context);
         var value = new TypedValue();
         Markflow markflow; {
@@ -158,8 +149,10 @@ public class DashboardFragment extends Fragment {
                                             "",
                                             "", "") + "  \n" +
                                     I18n.get("gui.modernui.community_ssss",
-                                            "[Issues](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)",
-                                            "", "", "") + "  \nMaintained by **MOPELotus** · Fork of Modern UI by **BloCamLimb**");
+                                            "[" + I18n.get("gui.modernui.issueTracker") +
+                                                    "](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues)",
+                                            "", "", "") + "  \n" +
+                                    I18n.get("gui.modernui.lumenCredits", "**MOPELotus**", "**BloCamLimb**"));
                     var params = new LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
                     params.bottomMargin = content.dp(40);
                     panel.addView(info, params);
@@ -185,15 +178,8 @@ public class DashboardFragment extends Fragment {
                         var tv = new TextView(context);
                         tv.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
                         tv.setMovementMethod(LinkMovementMethod.getInstance());
-                        markflow.setMarkdown(tv, I18n.get("gui.modernui.whatsNewIn_s",
-                                "Modern UI 3.13.0") + """
-                                
-                                ----
-                                * Complete Vulkan Rendering Backend
-                                * Brand-New Resources System
-                                * Graphics & Rendering API Overhaul
-                                * Major Text & Typography Improvements
-                                * New UI Components & Optimizations""");
+                        markflow.setMarkdown(tv, I18n.get("gui.modernui.whatsNewIn_s", "ModernUI Lumen")
+                                + "\n----");
                         var params = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
                         params.bottomMargin = content.dp(20);
                         inner.addView(tv, params);
@@ -209,7 +195,10 @@ public class DashboardFragment extends Fragment {
                         inner.addView(progressBar, params);
 
                         final WeakReference<DashboardFragment> weakThis = new WeakReference<>(this);
-                        sChangelogs.addCallback(s -> addChangelogs(weakThis.get(), s));
+                        var request = sChangelogs;
+                        request.addCallback(s -> {
+                            if (request == sChangelogs) addChangelogs(weakThis.get(), s);
+                        });
                     }
 
                     panel.addView(inner, MATCH_PARENT, WRAP_CONTENT);
@@ -255,8 +244,10 @@ public class DashboardFragment extends Fragment {
         TextView tv = new TextView(list.getContext());
         tv.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
         tv.setMovementMethod(LinkMovementMethod.getInstance());
-        f.mMarkflow.setMarkdown(tv, result != null ? result :
-                "[Full Changelog…](https://github.com/MOPELotus/ModernUI-MC-Lumen/blob/master/changelogs.md)");
+        String file = DashboardChangelog.fileName(ModernUI.getSelectedLocale());
+        String link = "[" + I18n.get("gui.modernui.fullChangelog")
+                + "](https://github.com/MOPELotus/ModernUI-MC-Lumen/blob/master/" + file + ")";
+        f.mMarkflow.setMarkdown(tv, result == null ? link : result + "\n\n" + link);
         list.addView(tv);
     }
 
@@ -487,52 +478,17 @@ public class DashboardFragment extends Fragment {
     // UI thread only
     public static class Changelogs {
 
+        private final String file = DashboardChangelog.fileName(ModernUI.getSelectedLocale());
         private CompletableFuture<String> future;
         private String result;
         private ArrayList<Consumer<String>> callbacks;
 
         public Changelogs(Executor uiExecutor) {
             future = CompletableFuture.supplyAsync(() -> {
-                HttpURLConnection connection = null;
                 try {
-                    URL url = new URL("https://raw.githubusercontent.com/MOPELotus/ModernUI-MC-Lumen/refs/heads/master/changelogs.md");
-                    connection = (HttpURLConnection) url.openConnection();
-                    connection.setConnectTimeout(60_000); // 1min
-                    connection.setReadTimeout(180_000); // 3min
-                    connection.connect();
-                    var sb = new StringBuilder();
-                    try (var br = new BufferedReader(new InputStreamReader(
-                            connection.getInputStream(), StandardCharsets.UTF_8))) {
-                        // read at least 300 lines
-                        for (int i = 0; i < 300; i++) {
-                            String line = br.readLine();
-                            if (line == null) {
-                                break;
-                            }
-                            if (line.startsWith("===")) {
-                                // drop the first headline
-                                sb.setLength(0);
-                            } else {
-                                sb.append(line).append('\n');
-                            }
-                        }
-                        // truncate at next heading
-                        for (;;) {
-                            String line = br.readLine();
-                            if (line == null || line.startsWith("### ")) {
-                                break;
-                            }
-                            sb.append(line).append('\n');
-                        }
-                    }
-                    sb.append("[Full Changelog…](https://github.com/MOPELotus/ModernUI-MC-Lumen/blob/master/changelogs.md)");
-                    return sb.toString();
+                    return DashboardChangelog.load(file);
                 } catch (IOException e) {
                     throw new CompletionException(e);
-                } finally {
-                    if (connection != null) {
-                        connection.disconnect();
-                    }
                 }
             }).whenCompleteAsync((res, ex) -> {
                 if (ex != null) {
