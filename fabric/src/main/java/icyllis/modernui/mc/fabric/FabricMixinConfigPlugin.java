@@ -32,7 +32,7 @@ public final class FabricMixinConfigPlugin extends MixinConfigPlugin {
                 mixinClassName.endsWith(".MixinLegacyVulkanScreenshotRenderer") ||
                 mixinClassName.endsWith(".AccessFabricVulkanLevelRenderer")) {
             var loader = FabricLoader.getInstance();
-            if (targetClassName.equals("net.beryl.render.ShadowMap") &&
+            if (targetClassName.replace('/', '.').equals("net.beryl.render.ShadowMap") &&
                     !loader.getModContainer("beryl").map(mod ->
                             mod.getMetadata().getVersion().getFriendlyString().equals("0.2.0-alpha")).orElse(false)) {
                 return false;
