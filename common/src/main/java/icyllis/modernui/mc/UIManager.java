@@ -327,6 +327,18 @@ public abstract class UIManager implements LifecycleOwner {
         return sInstance.mFrameTimeNanos;
     }
 
+    // A config watcher can finish a reload after the preferences screen saved during shutdown.
+    static void postReload(@Nonnull Handler handler, @Nonnull Runnable update) {
+        UIManager manager = sInstance;
+        if (manager == null) return;
+        synchronized (manager.mUiEventLock) {
+            if (manager.mShutdownRequested) return;
+            handler.post(() -> {
+                if (!manager.mShutdownRequested) update.run();
+            });
+        }
+    }
+
     public WindowGroup getDecorView() {
         return mDecor;
     }

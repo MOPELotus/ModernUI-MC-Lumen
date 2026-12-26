@@ -316,7 +316,7 @@ public final class Config {
             //TestHUD.sBars = hudBars.get();
             Handler handler = Core.getUiHandlerAsync();
             if (handler != null) {
-                handler.post(() -> {
+                UIManager.postReload(handler, () -> {
                     applyTheme(false);
                     UIManager.getInstance().updateLayoutDir(mForceRtl.get());
                     ModernUIClient.sFontScale = (mFontScale.get().floatValue());
