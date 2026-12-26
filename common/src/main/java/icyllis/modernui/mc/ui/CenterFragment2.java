@@ -23,6 +23,7 @@ import icyllis.modernui.R;
 import icyllis.modernui.annotation.NonNull;
 import icyllis.modernui.annotation.Nullable;
 import icyllis.modernui.core.Context;
+import icyllis.modernui.core.Core;
 import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.fragment.FragmentContainerView;
 import icyllis.modernui.fragment.FragmentTransaction;
@@ -31,6 +32,7 @@ import icyllis.modernui.graphics.drawable.ImageDrawable;
 import icyllis.modernui.graphics.drawable.RippleDrawable;
 import icyllis.modernui.graphics.drawable.ShapeDrawable;
 import icyllis.modernui.mc.ModernUIMod;
+import icyllis.modernui.mc.MuiModApi;
 import icyllis.modernui.resources.TypedValue;
 import icyllis.modernui.util.ColorStateList;
 import icyllis.modernui.util.DataSet;
@@ -55,6 +57,31 @@ public class CenterFragment2 extends Fragment {
     public static final Marker MARKER = MarkerManager.getMarker("Center");
     private static final int id_tab_container = 0x2002;
 
+    private int mSelectedTab;
+    private int mViewDensity;
+    private final MuiModApi.OnWindowResizeListener mResizeListener = (width, height, scale, oldScale) -> {
+        if (scale != oldScale) {
+            Core.postOnUiThread(this::refreshDensity);
+        }
+    };
+
+    private void refreshDensity() {
+        if (!isAdded() || isRemoving() || isStateSaved() || getView() == null ||
+                requireContext().getResources().getDisplayMetrics().densityDpi == mViewDensity) {
+            return;
+        }
+        // Recreate the dp-based views, keeping the active child fragment and its pending settings.
+        var manager = getParentFragmentManager();
+        manager.beginTransaction().detach(this).commitNow();
+        manager.beginTransaction().attach(this).setPrimaryNavigationFragment(this).commitNow();
+    }
+
+    @Override
+    public void onDestroyView() {
+        MuiModApi.removeOnWindowResizeListener(mResizeListener);
+        super.onDestroyView();
+    }
+
     @Override
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
@@ -69,8 +96,10 @@ public class CenterFragment2 extends Fragment {
         var ft = getChildFragmentManager().beginTransaction();
         var args = getArguments();
         if (args != null && args.getBoolean("navigateToPreferences")) {
+            mSelectedTab = 1002;
             ft.replace(id_tab_container, PreferencesFragment.class, null, "preferences");
         } else {
+            mSelectedTab = 1001;
             ft.replace(id_tab_container, DashboardFragment.class, null, "dashboard");
         }
         ft
@@ -84,6 +113,8 @@ public class CenterFragment2 extends Fragment {
         var value = new TypedValue();
         var theme = requireContext().getTheme();
 
+        mViewDensity = requireContext().getResources().getDisplayMetrics().densityDpi;
+        MuiModApi.addOnWindowResizeListener(mResizeListener);
         var base = new LinearLayout(getContext());
         base.setOrientation(LinearLayout.HORIZONTAL);
         base.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
@@ -184,10 +215,9 @@ public class CenterFragment2 extends Fragment {
                         itemIconTint, itemRippleColor, activeIndicatorColor));
             }
 
-            var args = getArguments();
-            buttonGroup.check(args != null && args.getBoolean("navigateToPreferences") ? 1002 : 1001);
-
+            buttonGroup.check(mSelectedTab);
             buttonGroup.setOnCheckedChangeListener((group, checkedId) -> {
+                mSelectedTab = checkedId;
                 var fm = getChildFragmentManager();
                 FragmentTransaction ft = null;
                 switch (checkedId) {
