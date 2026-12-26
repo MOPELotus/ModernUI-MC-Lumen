@@ -25,6 +25,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.GuiElementRenderState;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.ARGB;
 import org.joml.Matrix3x2f;
 
 import javax.annotation.Nonnull;
@@ -172,20 +173,23 @@ public record TextRunRenderState(
                 upSkew = 0.25f * ascent;
                 downSkew = 0.25f * (ascent - h);
             }
+            // Beryl 0.1.3 treats the four byte channels as normalized floats with shaders off.
+            // Use the packed ARGB overload, as vanilla does for glyphs.
+            int argb = ARGB.color(a, r, g, b);
             builder.addVertexWith2DPose(pose, rx + upSkew, ry)
-                    .setColor(r, g, b, a)
+                    .setColor(argb)
                     .setUv(u1, v1)
                     .setLight(LightTexture.FULL_BRIGHT);
             builder.addVertexWith2DPose(pose, rx + downSkew, ry + h)
-                    .setColor(r, g, b, a)
+                    .setColor(argb)
                     .setUv(u1, v2)
                     .setLight(LightTexture.FULL_BRIGHT);
             builder.addVertexWith2DPose(pose, rx + w + downSkew, ry + h)
-                    .setColor(r, g, b, a)
+                    .setColor(argb)
                     .setUv(u2, v2)
                     .setLight(LightTexture.FULL_BRIGHT);
             builder.addVertexWith2DPose(pose, rx + w + upSkew, ry)
-                    .setColor(r, g, b, a)
+                    .setColor(argb)
                     .setUv(u2, v1)
                     .setLight(LightTexture.FULL_BRIGHT);
         }

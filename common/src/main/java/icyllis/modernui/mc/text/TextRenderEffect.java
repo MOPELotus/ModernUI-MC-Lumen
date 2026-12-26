@@ -20,6 +20,7 @@ package icyllis.modernui.mc.text;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.ARGB;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix4f;
 
@@ -91,20 +92,21 @@ public class TextRenderEffect {
                                      float start, float end, float baseline,
                                      int r, int g, int b, int a) {
         baseline += UNDERLINE_OFFSET;
+        int argb = ARGB.color(a, r, g, b);
         builder.addVertexWith2DPose(pose, start, baseline + UNDERLINE_THICKNESS)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U0, V1)
                 .setLight(LightTexture.FULL_BRIGHT);
         builder.addVertexWith2DPose(pose, end, baseline + UNDERLINE_THICKNESS)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U1, V1)
                 .setLight(LightTexture.FULL_BRIGHT);
         builder.addVertexWith2DPose(pose, end, baseline)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U1, V0)
                 .setLight(LightTexture.FULL_BRIGHT);
         builder.addVertexWith2DPose(pose, start, baseline)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U0, V0)
                 .setLight(LightTexture.FULL_BRIGHT);
     }
@@ -113,20 +115,21 @@ public class TextRenderEffect {
                                      float start, float end, float baseline,
                                      int r, int g, int b, int a, int light) {
         baseline += UNDERLINE_OFFSET;
+        int argb = ARGB.color(a, r, g, b);
         builder.addVertex(matrix, start, baseline + UNDERLINE_THICKNESS, EFFECT_DEPTH)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U0, V1)
                 .setLight(light);
         builder.addVertex(matrix, end, baseline + UNDERLINE_THICKNESS, EFFECT_DEPTH)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U1, V1)
                 .setLight(light);
         builder.addVertex(matrix, end, baseline, EFFECT_DEPTH)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U1, V0)
                 .setLight(light);
         builder.addVertex(matrix, start, baseline, EFFECT_DEPTH)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U0, V0)
                 .setLight(light);
     }
@@ -135,20 +138,21 @@ public class TextRenderEffect {
                                          float start, float end, float baseline,
                                          int r, int g, int b, int a) {
         baseline += STRIKETHROUGH_OFFSET;
+        int argb = ARGB.color(a, r, g, b);
         builder.addVertexWith2DPose(pose, start, baseline + STRIKETHROUGH_THICKNESS)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U0, V1)
                 .setLight(LightTexture.FULL_BRIGHT);
         builder.addVertexWith2DPose(pose, end, baseline + STRIKETHROUGH_THICKNESS)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U1, V1)
                 .setLight(LightTexture.FULL_BRIGHT);
         builder.addVertexWith2DPose(pose, end, baseline)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U1, V0)
                 .setLight(LightTexture.FULL_BRIGHT);
         builder.addVertexWith2DPose(pose, start, baseline)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U0, V0)
                 .setLight(LightTexture.FULL_BRIGHT);
     }
@@ -157,20 +161,21 @@ public class TextRenderEffect {
                                          float start, float end, float baseline,
                                          int r, int g, int b, int a, int light) {
         baseline += STRIKETHROUGH_OFFSET;
+        int argb = ARGB.color(a, r, g, b);
         builder.addVertex(matrix, start, baseline + STRIKETHROUGH_THICKNESS, EFFECT_DEPTH)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U0, V1)
                 .setLight(light);
         builder.addVertex(matrix, end, baseline + STRIKETHROUGH_THICKNESS, EFFECT_DEPTH)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U1, V1)
                 .setLight(light);
         builder.addVertex(matrix, end, baseline, EFFECT_DEPTH)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U1, V0)
                 .setLight(light);
         builder.addVertex(matrix, start, baseline, EFFECT_DEPTH)
-                .setColor(r, g, b, a)
+                .setColor(argb)
                 .setUv(U0, V0)
                 .setLight(light);
     }

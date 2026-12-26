@@ -18,10 +18,12 @@ import icyllis.modernui.mc.CanvasTextOrigin;
 import icyllis.modernui.mc.text.CharacterStyle;
 import icyllis.modernui.mc.text.ModernBakedGlyph;
 import icyllis.modernui.mc.text.ModernFontAtlas;
+import icyllis.modernui.mc.text.TextRenderEffect;
 import icyllis.modernui.mc.text.TextRunRenderState;
 import icyllis.modernui.mc.text.TextSampling;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import org.joml.Matrix3x2f;
+import org.joml.Matrix4f;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -36,11 +38,28 @@ public final class TextMarqueeCheck {
 
     public static void main(String[] args) throws Exception {
         checkVertices();
+        checkPackedColors();
         checkSampling();
         checkAtlasSamplingIntegration();
         checkCanvas();
         checkCanvasInjection();
         System.out.println("Text marquee: " + checks + " geometry, sampling, cache and injection checks passed");
+    }
+
+    private static void checkPackedColors() {
+        var capture = new Capture();
+        capture.expectedColor = 0x80123456;
+        var pose = new Matrix3x2f();
+        new TextRunRenderState(pose, null, null, null,
+                0, 0, capture.expectedColor, false, new BakedGlyph[]{glyph(0, -5, 3, 7)},
+                new float[]{0, 0}, new int[]{CharacterStyle.IMPLICIT_COLOR_MASK},
+                0, 1, false, true, 1, 1).buildVertices(capture);
+        TextRenderEffect.drawUnderline(pose, capture, 0, 3, 4, 0x12, 0x34, 0x56, 0x80);
+        TextRenderEffect.drawStrikethrough(pose, capture, 0, 3, 4, 0x12, 0x34, 0x56, 0x80);
+        var matrix = new Matrix4f();
+        TextRenderEffect.drawUnderline(matrix, capture, 0, 3, 4, 0x12, 0x34, 0x56, 0x80, 0);
+        TextRenderEffect.drawStrikethrough(matrix, capture, 0, 3, 4, 0x12, 0x34, 0x56, 0x80, 0);
+        check(capture.packedColors == 20, "packed ARGB for every glyph and decoration vertex");
     }
 
     private static void checkVertices() {
@@ -281,6 +300,8 @@ public final class TextMarqueeCheck {
 
     private static final class Capture implements VertexConsumer {
         final ArrayList<float[]> vertices = new ArrayList<>();
+        int expectedColor;
+        int packedColors;
         public VertexConsumer addVertex(float x, float y, float z) {
             vertices.add(new float[]{x, y, 0, 0});
             return this;
@@ -292,7 +313,11 @@ public final class TextMarqueeCheck {
             return this;
         }
         public VertexConsumer setColor(int r, int g, int b, int a) { return this; }
-        public VertexConsumer setColor(int color) { return this; }
+
+        public VertexConsumer setColor(int color) {
+            if (color == expectedColor) packedColors++;
+            return this;
+        }
         public VertexConsumer setUv1(int u, int v) { return this; }
         public VertexConsumer setUv2(int u, int v) { return this; }
         public VertexConsumer setNormal(float x, float y, float z) { return this; }
