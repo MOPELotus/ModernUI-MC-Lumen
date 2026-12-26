@@ -1998,7 +1998,7 @@ public class PreferencesFragment extends Fragment {
                         I18n.get("gui.modernui.font_reloaded"),
                         Toast.LENGTH_SHORT).show();
             }
-        }, Core.getUiThreadExecutor());
+        }, MuiModApi::postToUiThread);
     }
 
     private static void refreshViewTypeface(@NonNull ViewGroup vg,

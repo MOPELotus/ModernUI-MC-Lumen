@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 /** Standalone regression check for queue-drain ordering; no renderer or Minecraft required. */
 public final class UiQueueShutdownCheck {
@@ -12,6 +14,37 @@ public final class UiQueueShutdownCheck {
     private static void check(boolean value, String message) {
         checks++;
         if (!value) throw new AssertionError(message);
+    }
+
+    private static void checkWorkerDispatch() throws InterruptedException {
+        Object lock = new Object();
+        var stopping = new AtomicBoolean();
+        var queue = new ArrayList<Runnable>();
+        var updates = new ArrayList<String>();
+        Consumer<Runnable> enqueue = task -> {
+            check(Thread.holdsLock(lock), "queue admission must share the shutdown lock");
+            queue.add(task);
+        };
+        UiQueueShutdown.postIfRunning(lock, stopping::get, enqueue, () -> updates.add("live"));
+        check(updates.isEmpty(), "worker must defer UI work to the queue");
+        queue.removeFirst().run();
+        check(updates.equals(List.of("live")), "live completion must reach the UI once");
+
+        UiQueueShutdown.postIfRunning(lock, stopping::get, enqueue, () -> updates.add("pending"));
+        var ready = new CountDownLatch(1);
+        Thread worker = new Thread(() -> {
+            ready.countDown();
+            UiQueueShutdown.postIfRunning(lock, stopping::get, enqueue, () -> updates.add("late"));
+        });
+        synchronized (lock) {
+            worker.start();
+            ready.await();
+            stopping.set(true);
+        }
+        worker.join();
+        check(queue.size() == 1, "late completion must not post into a stopped queue");
+        queue.removeFirst().run();
+        check(updates.equals(List.of("live")), "queued completion must skip destroyed views");
     }
 
     private static void checkTermination() throws InterruptedException {
@@ -40,6 +73,7 @@ public final class UiQueueShutdownCheck {
     }
 
     public static void main(String[] args) throws InterruptedException {
+        checkWorkerDispatch();
         checkTermination();
         int[] phases = {0, 1, 2, 3};
         boolean[] queued = {true, true, true, true};
