@@ -397,15 +397,44 @@ public class MusicFragment extends Fragment {
         }
     }
 
+    static final class SpectrumBands {
+        private final float[] mPending;
+        final float[] mAmplitudes; // Read and written only on the UI thread.
+
+        SpectrumBands(int size) {
+            mPending = new float[size];
+            mAmplitudes = new float[size];
+        }
+
+        // Keep the peak of every band between frames, even if the audio thread runs faster.
+        synchronized void update(FFT fft) {
+            int len = Math.min(fft.getAverageSize(), mPending.length);
+            for (int i = 0; i < len; i++) {
+                mPending[i] = Math.max(mPending[i], fft.getAverage(i) / fft.getBandSize());
+            }
+        }
+
+        synchronized boolean advance(long deltaMillis) {
+            boolean active = false;
+            for (int i = 0; i < mAmplitudes.length; i++) {
+                // A new peak did not spend the preceding frame interval on screen.
+                float old = mAmplitudes[i];
+                float decayed = old - deltaMillis * 2.5e-5f * 180f * (old + 0.06f);
+                mAmplitudes[i] = Math.max(mPending[i], decayed);
+                mPending[i] = 0;
+                active |= mAmplitudes[i] > 0;
+            }
+            return active;
+        }
+    }
+
     public static class SpectrumDrawable extends Drawable {
 
         private static final Random RANDOM = new Random();
 
         private static final int AMPLITUDE_LENGTH = 60;
 
-        private final float[] mAmplitudes = new float[AMPLITUDE_LENGTH];
-
-        private volatile int mActualAmplitudeLength;
+        private final SpectrumBands mBands = new SpectrumBands(AMPLITUDE_LENGTH);
 
         private long mLastAnimationTime;
 
@@ -443,15 +472,7 @@ public class MusicFragment extends Fragment {
 
         // called from audio thread
         public void updateAmplitudes(FFT fft) {
-            final float[] amplitudes = mAmplitudes;
-            final int len = Math.min(fft.getAverageSize(), AMPLITUDE_LENGTH);
-
-            for (int i = 0; i < len; i++) {
-                float value = fft.getAverage(i % len) / fft.getBandSize();
-                amplitudes[i] = Math.max(amplitudes[i], value);
-            }
-            mActualAmplitudeLength = len;
-
+            mBands.update(fft);
             final long now = Core.timeMillis();
             scheduleSelf(mAnimationRunnable, now);
         }
@@ -533,32 +554,18 @@ public class MusicFragment extends Fragment {
             var paint = Paint.obtain();
 
             long time = AnimationUtils.currentAnimationTimeMillis();
-            long delta = time - mLastAnimationTime;
+            long delta = mLastAnimationTime == 0 ? 0 : Math.max(0, time - mLastAnimationTime);
             mLastAnimationTime = time;
 
-            final float[] amplitudes = mAmplitudes;
-            final int len = mActualAmplitudeLength;
-
-            boolean invalidate = false;
-            for (int i = 0; i < len; i++) {
-                if (amplitudes[i] > 0) {
-                    invalidate = true;
-                    break;
-                }
-            }
-
-            for (int i = 0; i < len; i++) {
-                // 2.5e-5f * BPM
-                amplitudes[i] = Math.max(0, amplitudes[i] - delta * 2.5e-5f * 180f * (amplitudes[i] + 0.06f));
-            }
-
-            int bassLen = len / 8;
+            boolean invalidate = mBands.advance(delta);
+            final float[] amplitudes = mBands.mAmplitudes;
+            int bassLen = AMPLITUDE_LENGTH / 8;
             float bassAmplitude = 0;
             for (int i = 0; i < bassLen; i++) {
                 bassAmplitude += amplitudes[i];
             }
             bassAmplitude /= bassLen;
-            float multiplier = bassAmplitude / mLastBassAmplitude;
+            float multiplier = mLastBassAmplitude > 0 ? bassAmplitude / mLastBassAmplitude : 0;
             computeParticles(multiplier, delta);
             mLastBassAmplitude = bassAmplitude;
             if (!mParticleList.isEmpty()) {
