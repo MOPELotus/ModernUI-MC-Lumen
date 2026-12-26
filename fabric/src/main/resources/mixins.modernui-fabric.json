@@ -8,6 +8,7 @@
   "client": [
     "AccessAudioManager",
     "MixinAudioTrack",
+    "MixinBitmap",
     "MixinSpanSet",
     "MixinMeasuredParagraph",
     "MixinSpannableStringInternal",
