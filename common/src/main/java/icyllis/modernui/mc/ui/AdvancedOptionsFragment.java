@@ -30,6 +30,7 @@ import icyllis.modernui.graphics.text.LayoutCache;
 import icyllis.modernui.mc.Config;
 import icyllis.modernui.mc.ModernUIClient;
 import icyllis.modernui.mc.ModernUIMod;
+import icyllis.modernui.mc.MuiModApi;
 import icyllis.modernui.mc.MuiPlatform;
 import icyllis.modernui.mc.UIManager;
 import icyllis.modernui.mc.text.GlyphManager;
@@ -417,7 +418,7 @@ public class AdvancedOptionsFragment extends Fragment {
                     UIManager.getInstance().dump(w, false);
                 }
                 String s = builder.toString();
-                mUIManagerDump.post(() -> mUIManagerDump.setText(s));
+                MuiModApi.postToUiThread(() -> mUIManagerDump.setText(s));
             });
         }
         if (mMainGPUResourceDump != null) {
@@ -435,7 +436,7 @@ public class AdvancedOptionsFragment extends Fragment {
                         String.format("Max budgeted resource bytes: %s (%s bytes)",
                                 TextUtils.binaryCompact(content.getMaxBudgetedBytes()),
                                 content.getMaxBudgetedBytes());
-                mMainGPUResourceDump.post(() -> mMainGPUResourceDump.setText(s));
+                MuiModApi.postToUiThread(() -> mMainGPUResourceDump.setText(s));
             });
         }
         if (mUIGPUResourceDump != null) {
