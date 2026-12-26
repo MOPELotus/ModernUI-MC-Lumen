@@ -22,9 +22,9 @@ import icyllis.modernui.ModernUI;
 import icyllis.modernui.R;
 import icyllis.modernui.annotation.NonNull;
 import icyllis.modernui.core.Context;
-import icyllis.modernui.core.Core;
 import icyllis.modernui.graphics.text.FontFamily;
 import icyllis.modernui.mc.Config;
+import icyllis.modernui.mc.MuiModApi;
 import icyllis.modernui.view.ContextMenu;
 import icyllis.modernui.view.Gravity;
 import icyllis.modernui.view.MenuItem;
@@ -118,7 +118,7 @@ public class PreferredFontAccordion implements View.OnClickListener,
                 mSpinner.setAdapter(mAdapter = new ArrayAdapter<>(mParent.getContext(), values));
                 mSpinner.setOnItemSelectedListener(this);
                 updateSpinnerSelection();
-            }, Core.getUiThreadExecutor());
+            }, MuiModApi::postToUiThread);
 
             var params = new LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
             params.gravity = Gravity.CENTER_VERTICAL;
@@ -147,7 +147,8 @@ public class PreferredFontAccordion implements View.OnClickListener,
                             filters, "TrueType/OpenType Fonts (*.ttf;*.otf;*.ttc;*.otc)", false);
                 }
                 if (path != null) {
-                    v1.post(() -> {
+                    MuiModApi.postToUiThread(() -> {
+                        if (!v1.isAttachedToWindow()) return;
                         boolean changed = applyNewValue(v1.getContext(), path, mOnFontChanged);
                         if (changed) {
                             mInput.setText(path);
