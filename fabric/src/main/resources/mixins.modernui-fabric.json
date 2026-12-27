@@ -71,6 +71,7 @@
     "MixinVulkanShutdownOrder",
     "MixinVulkanResizeDescriptors",
     "MixinVulkanRenderer",
+    "MixinVulkanAcquireRetry",
     "MixinVulkanScreenshot",
     "MixinVulkanScreenshotRenderer",
     "AccessVulkanDevice",
