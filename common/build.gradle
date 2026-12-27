@@ -125,7 +125,7 @@ tasks.register('checkPackMetadata', JavaExec) {
 }
 check.dependsOn checkPackMetadata
 
-['SpirvArrayLayout', 'VulkanDepthBarrier', 'VulkanSurface', 'VulkanAcquire', 'VulkanContextLifecycle', 'VulkanGpuOwnership', 'VulkanPipelineLifecycle', 'VulkanResizeDescriptors', 'VulkanImageUploadBarrier', 'VulkanEncoderOwnership'].each { checkName ->
+['ImageStore', 'SpirvArrayLayout', 'VulkanDepthBarrier', 'VulkanSurface', 'VulkanAcquire', 'VulkanContextLifecycle', 'VulkanGpuOwnership', 'VulkanPipelineLifecycle', 'VulkanResizeDescriptors', 'VulkanImageUploadBarrier', 'VulkanEncoderOwnership'].each { checkName ->
     def checkTask = tasks.register("check${checkName}", JavaExec) {
         group = 'verification'
         dependsOn testClasses
