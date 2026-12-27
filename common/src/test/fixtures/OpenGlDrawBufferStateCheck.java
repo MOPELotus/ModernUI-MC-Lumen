@@ -27,6 +27,7 @@ public final class OpenGlDrawBufferStateCheck {
                     GL.createCapabilities();
                     System.out.println(glGetString(GL_RENDERER) + " / " + glGetString(GL_VERSION));
                     checkState();
+                    checkProgram();
                 } finally {
                     SDL_GL_DestroyContext(context);
                 }
@@ -35,6 +36,41 @@ public final class OpenGlDrawBufferStateCheck {
             }
         } finally {
             SDL_Quit();
+        }
+    }
+
+    private static void checkProgram() {
+        int shader = glCreateShader(GL_VERTEX_SHADER);
+        int program = glCreateProgram();
+        try {
+            glShaderSource(shader, "#version 330 core\nuniform int offset; void main() { gl_Position = vec4(float(offset)); }");
+            glCompileShader(shader);
+            require(glGetShaderi(shader, GL_COMPILE_STATUS) == GL_TRUE, glGetShaderInfoLog(shader));
+            glAttachShader(program, shader);
+            glLinkProgram(program);
+            require(glGetProgrami(program, GL_LINK_STATUS) == GL_TRUE, glGetProgramInfoLog(program));
+            int location = glGetUniformLocation(program, "offset");
+            require(location >= 0, "uniform location");
+
+            var state = new GlDrawBufferState();
+            glUseProgram(program);
+            state.capture();
+            glUseProgram(0);
+            state.restore();
+            require(glGetInteger(GL_CURRENT_PROGRAM) == program, "current program");
+            glUniform1i(location, 5);
+            require(glGetUniformi(program, location) == 5, "uniform after restore");
+
+            state.capture();
+            glDeleteProgram(program);
+            glUseProgram(0);
+            state.restore();
+            require(glGetInteger(GL_CURRENT_PROGRAM) == 0, "deleted program");
+            require(glGetError() == GL_NO_ERROR, "program restore error");
+        } finally {
+            glUseProgram(0);
+            if (glIsProgram(program)) glDeleteProgram(program);
+            glDeleteShader(shader);
         }
     }
 
