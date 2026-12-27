@@ -1320,7 +1320,7 @@ public abstract class UIManager implements LifecycleOwner {
             }
             //BlurHandler.INSTANCE.closeEffect();
             FontResourceManager.getInstance().close();
-            ImageStore.getInstance().clear();
+            ImageStore.getInstance().close();
             System.gc();
         }, () -> {
 
