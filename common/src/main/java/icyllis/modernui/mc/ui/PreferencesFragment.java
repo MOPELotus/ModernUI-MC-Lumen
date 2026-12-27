@@ -20,6 +20,8 @@ package icyllis.modernui.mc.ui;
 
 import icyllis.modernui.ModernUI;
 import icyllis.modernui.R;
+import icyllis.modernui.animation.Animator;
+import icyllis.modernui.animation.AnimatorListener;
 import icyllis.modernui.animation.LayoutTransition;
 import icyllis.modernui.animation.MotionEasingUtils;
 import icyllis.modernui.animation.ObjectAnimator;
@@ -160,6 +162,15 @@ public class PreferencesFragment extends Fragment {
                 var animator = ObjectAnimator.ofFloat(pager,
                         View.ROTATION_Y, pager.isLayoutRtl() ? -45 : 45, 0);
                 animator.setInterpolator(MotionEasingUtils.MOTION_EASING_EMPHASIZED);
+                animator.addListener(new AnimatorListener() {
+                    @Override
+                    public void onAnimationEnd(@NonNull Animator animation) {
+                        // The rotating page can move a different option under a stationary pointer.
+                        if (mPager == pager && pager.isShown()) {
+                            UIManager.getInstance().refreshHover();
+                        }
+                    }
+                });
                 animator.start();
             });
 
