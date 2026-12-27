@@ -27,6 +27,8 @@ public final class FabricMixinConfigPlugin extends MixinConfigPlugin {
                 mixinClassName.endsWith(".MixinVulkanIndirectFeatures") ||
                 mixinClassName.endsWith(".MixinVulkanIndirectDraw") ||
                 mixinClassName.endsWith(".MixinFabricVulkanShutdown") ||
+                mixinClassName.endsWith(".AccessVulkanPipelines") ||
+                mixinClassName.endsWith(".MixinVulkanResizeDescriptors") ||
                 mixinClassName.endsWith(".MixinVulkanRenderer") ||
                 mixinClassName.endsWith(".MixinLegacyVulkanScreenshot") ||
                 mixinClassName.endsWith(".MixinLegacyVulkanScreenshotRenderer") ||

@@ -67,6 +67,8 @@
     "MixinVulkanIndirectDraw",
     "MixinVulkanDeviceManager",
     "MixinVulkanSwapChain",
+    "AccessVulkanPipelines",
+    "MixinVulkanResizeDescriptors",
     "MixinVulkanRenderer",
     "MixinLegacyVulkanScreenshot",
     "MixinLegacyVulkanScreenshotRenderer",

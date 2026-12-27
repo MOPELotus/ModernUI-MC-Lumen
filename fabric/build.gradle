@@ -129,6 +129,14 @@ tasks.register('checkFabricVulkanShutdownCompat', JavaExec) {
 }
 check.dependsOn checkFabricVulkanShutdownCompat
 
+tasks.register('checkVulkanResizeDescriptors', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'icyllis.modernui.mc.test.VulkanResizeDescriptorsCheck'
+    doFirst { setArgs([configurations.vulkanShutdownAudit.singleFile.absolutePath]) }
+}
+check.dependsOn checkVulkanResizeDescriptors
+
 tasks.withType(ProcessResources).configureEach {
     from project(":common").sourceSets.main.resources
 }
