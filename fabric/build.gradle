@@ -137,6 +137,15 @@ tasks.register('checkVulkanResizeDescriptors', JavaExec) {
 }
 check.dependsOn checkVulkanResizeDescriptors
 
+tasks.register('checkVulkanAcquireRetry', JavaExec) {
+    group = 'verification'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'icyllis.modernui.mc.test.VulkanAcquireRetryCheck'
+    doFirst { setArgs([configurations.vulkanShutdownAudit.singleFile.absolutePath]) }
+}
+check.dependsOn checkVulkanAcquireRetry
+
 tasks.withType(ProcessResources).configureEach {
     from project(":common").sourceSets.main.resources
 }

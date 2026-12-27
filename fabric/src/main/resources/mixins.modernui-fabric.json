@@ -70,6 +70,7 @@
     "AccessVulkanPipelines",
     "MixinVulkanResizeDescriptors",
     "MixinVulkanRenderer",
+    "MixinVulkanAcquireRetry",
     "MixinLegacyVulkanScreenshot",
     "MixinLegacyVulkanScreenshotRenderer",
     "AccessFabricVulkanLevelRenderer",
