@@ -22,6 +22,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import icyllis.modernui.animation.ColorEvaluator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.RenderType;
@@ -254,6 +255,11 @@ public enum BlurHandler {
         if (names != null) {
             for (String s : names) {
                 if (StringUtils.isEmpty(s)) {
+                    continue;
+                }
+                // Older Fabric and named runtimes persist different names for the default chat exclusion.
+                if (s.equals("net.minecraft.class_408") || s.equals("net.minecraft.client.gui.screens.ChatScreen")) {
+                    blacklist.add(ChatScreen.class);
                     continue;
                 }
                 try {
