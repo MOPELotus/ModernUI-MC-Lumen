@@ -13,6 +13,7 @@ public final class FabricMixinConfigPlugin extends MixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.endsWith(".MixinOneConfigModMenuShim")) return OneConfigModMenuCompat.applies();
         if (mixinClassName.endsWith(".MixinPolydiumReloadOverlay") && !PolydiumCompat.shouldReplaceOverlay()) return false;
         if (mixinClassName.endsWith(".MixinPolydiumVulkanSlots") && !PolydiumCompat.shouldRepairSlots()) return false;
         return super.shouldApplyMixin(targetClassName, mixinClassName);

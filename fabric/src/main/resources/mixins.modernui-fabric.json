@@ -60,6 +60,7 @@
     "MixinVulkanLongBufferFree",
     "MixinWindowsWindowBorderAbi",
     "MixinSoundEngine",
+    "MixinOneConfigModMenuShim",
     "MixinPolydiumReloadOverlay"
   ]
 }
