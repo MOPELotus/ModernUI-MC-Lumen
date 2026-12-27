@@ -50,6 +50,7 @@ public final class SoundVolumeApiCheck {
             if (in == null) throw new AssertionError("Missing production sound mixin");
             new ClassReader(in).accept(mixin, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
         }
+        checkStopAll(node, mixin);
         var handler = mixin.methods.stream().filter(m -> m.name.equals("modernui$scaleGlobalVolume"))
                 .findFirst().orElseThrow();
         var annotations = new java.util.ArrayList<org.objectweb.asm.tree.AnnotationNode>();
@@ -70,5 +71,58 @@ public final class SoundVolumeApiCheck {
             throw new AssertionError("Global multiplier must guard both real listener setters: " + values);
         }
         System.out.println("Minecraft sound API: channel-volume return, MASTER listener (including device reload) and non-MASTER channel refresh verified");
+    }
+
+    private static void checkStopAll(ClassNode engine, ClassNode mixin) throws Exception {
+        var stopAll = engine.methods.stream().filter(m -> m.name.equals("stopAll") && m.desc.equals("()V"))
+                .findFirst().orElseThrow();
+        int flush = -1, enqueue = -1, release = -1, loops = 0;
+        for (var insn : stopAll.instructions) {
+            if (!(insn instanceof MethodInsnNode call)) continue;
+            int index = stopAll.instructions.indexOf(call);
+            if (call.owner.equals("net/minecraft/client/sounds/SoundEngineExecutor") && call.name.equals("flush"))
+                flush = index;
+            if (call.owner.equals("java/util/Collection") && call.name.equals("forEach")) {
+                enqueue = index;
+                loops++;
+            }
+            if (call.owner.equals("net/minecraft/client/sounds/ChannelAccess") && call.name.equals("clear"))
+                release = index;
+        }
+        if (loops != 1 || flush < 0 || enqueue <= flush || release <= enqueue)
+            throw new AssertionError("Expected one queued stop loop between executor flush and channel release");
+
+        var channel = new ClassNode();
+        try (var in = SoundVolumeApiCheck.class.getResourceAsStream("/com/mojang/blaze3d/audio/Channel.class")) {
+            if (in == null) throw new AssertionError("Missing Minecraft Channel");
+            new ClassReader(in).accept(channel, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+        }
+        var destroy = channel.methods.stream().filter(m -> m.name.equals("destroy") && m.desc.equals("()V"))
+                .findFirst().orElseThrow();
+        boolean stopped = false, deleted = false;
+        for (var insn : destroy.instructions) {
+            if (!(insn instanceof MethodInsnNode call) || !call.owner.equals("org/lwjgl/openal/AL10")) continue;
+            if (call.name.equals("alSourceStop")) stopped = true;
+            if (call.name.equals("alDeleteSources")) {
+                if (!stopped) throw new AssertionError("Channel deleted its source before stopping it");
+                deleted = true;
+            }
+        }
+        if (!deleted) throw new AssertionError("Expected synchronous OpenAL cleanup in Channel.destroy");
+
+        var handler = mixin.methods.stream().filter(m -> m.name.equals("modernui$skipQueuedStops"))
+                .findFirst().orElseThrow();
+        var redirect = handler.visibleAnnotations.stream().filter(a -> a.desc.endsWith("/Redirect;"))
+                .findFirst().orElseThrow();
+        // Older NeoForge versions expect a single @At, even if a newer Mixin API accepts an array.
+        var at = redirect.values.get(redirect.values.indexOf("at") + 1);
+        if (!redirect.values.contains(java.util.List.of("stopAll()V")) ||
+                !(at instanceof org.objectweb.asm.tree.AnnotationNode target) ||
+                !target.values.contains("Ljava/util/Collection;forEach(Ljava/util/function/Consumer;)V"))
+            throw new AssertionError("Expected a single redirect of the queued stop loop");
+        for (var insn : handler.instructions) {
+            if (insn instanceof MethodInsnNode)
+                throw new AssertionError("stopAll must not enqueue additional work before releasing channels");
+        }
     }
 }
