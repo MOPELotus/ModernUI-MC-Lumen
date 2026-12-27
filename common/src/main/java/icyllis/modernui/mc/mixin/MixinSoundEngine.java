@@ -4,7 +4,6 @@ import icyllis.modernui.mc.BlurHandler;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.ChannelAccess;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import java.util.Map;
 import net.minecraft.sounds.SoundSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -12,10 +11,16 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Applies the inactive-window multiplier to game channels on the older sound API. */
+import java.util.Collection;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/** Handles channel shutdown and inactive-window volume on the older sound API. */
 @Mixin(SoundEngine.class)
 public abstract class MixinSoundEngine {
     @Shadow @Final private Map<SoundInstance, ChannelAccess.ChannelHandle> instanceToChannel;
@@ -33,6 +38,17 @@ public abstract class MixinSoundEngine {
             });
             ci.cancel();
         }
+    }
+
+    @Redirect(method = "stopAll()V",
+            slice = @Slice(
+                    from = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundEngineExecutor;flush()V"),
+                    to = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/ChannelAccess;clear()V")),
+            at = @At(value = "INVOKE", target = "Ljava/util/Collection;forEach(Ljava/util/function/Consumer;)V",
+                    remap = false), require = 1, allow = 1)
+    private void modernui$skipQueuedStops(Collection<?> channels, Consumer<?> enqueueStop) {
+        // ChannelAccess.clear calls Channel.destroy, which stops each source before deleting it.
+        // A second stop queued after flush() could run on the sound thread after deletion.
     }
 
     @Inject(method = "calculateVolume(FLnet/minecraft/sounds/SoundSource;)F",
