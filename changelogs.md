@@ -4,6 +4,14 @@
 
 ## 尚未发布
 
+## ModernUI Lumen 3.13.0.18
+
+- 首页按游戏语言显示最近的中文或英文更新记录，离线也能查看。调整界面缩放后保留当前页面和滚动位置。数字设置显示实际保存的值，快速拖动滑块时不再误切页。
+- 修复长物品提示贴近屏幕边缘时边框被裁掉、调整窗口大小时界面短暂消失，以及聊天界面被意外模糊的问题。在 Minecraft 1.21.x 中，撤销 Emoji 替换后再移动光标，简码不会再次自动展开。
+- 音乐加载失败后会清空旧的播放信息。曲目结束后可从新选的位置继续播放。低帧率下能看清频谱峰值，NeoForge 26.3–26.4.1 上的 Ctrl+K 等组合键也更可靠。
+- 修复重载资源和退出游戏时的图像、音频清理问题。绘制界面后恢复先前的 OpenGL 着色器。修复部分 VulkanMod 和 Reforged 版本的地形绘制与窗口缩放问题，以及 Minecraft 1.21.11 上 Reforged 在 Linux 下启动时可能卡住的问题。
+- 在 Minecraft 1.21.9–1.21.10 上关闭 Beryl 光影后，文字颜色恢复正常。在 1.21.6–1.21.8 和 1.21.10 上，即使未安装 Mod Menu，也能从 OneConfig 打开 Lumen 设置。
+
 ## ModernUI Lumen 3.13.0.17
 
 修复在 OpenGL 下与 ImmediatelyFast 一起使用时，调整窗口大小后主菜单倒影残留在其他页面的问题。现在可以保留 ImmediatelyFast 的帧缓冲优化。感谢 Mathamagic1010 反馈 [#4](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues/4)。
