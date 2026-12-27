@@ -1013,11 +1013,12 @@ public abstract class UIManager implements LifecycleOwner {
         ImageProxy surface = frameTask.getRight();
         boolean added = false;
 
-        // Arc3D binds its own FBO outside Blaze3D's cache. The next pass may reuse
-        // the cached binding, particularly with ImmediatelyFast enabled.
-        boolean restoreFramebuffers = recording != null && context.getDevice() instanceof GLDevice;
-        int readFbo = restoreFramebuffers ? GL33C.glGetInteger(GL33C.GL_READ_FRAMEBUFFER_BINDING) : 0;
-        int drawFbo = restoreFramebuffers ? GL33C.glGetInteger(GL33C.GL_DRAW_FRAMEBUFFER_BINDING) : 0;
+        // The next game pass can reuse cached bindings after Arc3D has changed them.
+        // In particular, sampler locations belong to the program that was active before the UI.
+        boolean restoreGlBindings = recording != null && context.getDevice() instanceof GLDevice;
+        int readFbo = restoreGlBindings ? GL33C.glGetInteger(GL33C.GL_READ_FRAMEBUFFER_BINDING) : 0;
+        int drawFbo = restoreGlBindings ? GL33C.glGetInteger(GL33C.GL_DRAW_FRAMEBUFFER_BINDING) : 0;
+        int program = restoreGlBindings ? GL33C.glGetInteger(GL33C.GL_CURRENT_PROGRAM) : 0;
         try {
             if (recording != null) {
                 added = context.addTask(recording);
@@ -1041,9 +1042,11 @@ public abstract class UIManager implements LifecycleOwner {
                 context.checkForFinishedWork();
             }
         } finally {
-            if (restoreFramebuffers) {
+            if (restoreGlBindings) {
                 GL33C.glBindFramebuffer(GL33C.GL_READ_FRAMEBUFFER, readFbo);
                 GL33C.glBindFramebuffer(GL33C.GL_DRAW_FRAMEBUFFER, drawFbo);
+                // Switching programs can finish deleting the one released during a reload.
+                GL33C.glUseProgram(program != 0 && GL33C.glIsProgram(program) ? program : 0);
             }
         }
 
