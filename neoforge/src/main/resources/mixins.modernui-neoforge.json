@@ -50,6 +50,7 @@
     "MixinVulkanBindingBufferFree",
     "MixinParcelBufferFree",
     "MixinGpuBufferPoolAddress",
+    "MixinVulkanResizeDescriptors",
     "MixinVulkanRenderer",
     "AccessVulkanGlFramebuffer",
     "MixinVulkanCommandEncoderOwnership",

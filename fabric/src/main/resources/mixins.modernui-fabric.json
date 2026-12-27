@@ -53,6 +53,7 @@
     "MixinVulkanBindingBufferFree",
     "MixinParcelBufferFree",
     "MixinGpuBufferPoolAddress",
+    "MixinVulkanResizeDescriptors",
     "MixinVulkanRenderer",
     "MixinVulkanScreenshot",
     "MixinVulkanScreenshotRenderer",
