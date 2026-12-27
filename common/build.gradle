@@ -104,7 +104,7 @@ tasks.register('checkFontVariant', JavaExec) {
 }
 check.dependsOn checkFontVariant
 
-['PreferredFontIdentifier', 'WindowVolume', 'TooltipUniform', 'GlfwInput', 'SpirvArrayLayout', 'VulkanDepthBarrier', 'VulkanSurface', 'VulkanAcquire', 'PackMetadata', 'ClampingScrollView', 'LwjglAbi', 'VulkanContextLifecycle', 'VulkanGpuOwnership', 'VulkanPipelineLifecycle', 'VulkanImageUploadBarrier', 'VulkanEncoderOwnership'].each { checkName ->
+['PreferredFontIdentifier', 'WindowVolume', 'TooltipUniform', 'GlfwInput', 'SpirvArrayLayout', 'VulkanDepthBarrier', 'VulkanSurface', 'VulkanAcquire', 'PackMetadata', 'ClampingScrollView', 'LwjglAbi', 'VulkanContextLifecycle', 'VulkanGpuOwnership', 'VulkanPipelineLifecycle', 'VulkanResizeDescriptors', 'VulkanImageUploadBarrier', 'VulkanEncoderOwnership'].each { checkName ->
     def checkTask = tasks.register("check${checkName}", JavaExec) {
         group = 'verification'
         dependsOn testClasses
@@ -122,7 +122,7 @@ check.dependsOn checkFontVariant
                 setArgs(neoJars.collect { it.absolutePath })
             }
         }
-        if (checkName in ['VulkanDepthBarrier', 'VulkanSurface', 'VulkanAcquire', 'VulkanGpuOwnership', 'VulkanPipelineLifecycle', 'VulkanImageUploadBarrier', 'VulkanEncoderOwnership']) {
+        if (checkName in ['VulkanDepthBarrier', 'VulkanSurface', 'VulkanAcquire', 'VulkanGpuOwnership', 'VulkanPipelineLifecycle', 'VulkanResizeDescriptors', 'VulkanImageUploadBarrier', 'VulkanEncoderOwnership']) {
             doFirst {
                 def vulkanJars = configurations.compileClasspath.files.findAll {
                     it.name.toLowerCase(java.util.Locale.ROOT).contains('vulkanmod') && it.name.endsWith('.jar')
