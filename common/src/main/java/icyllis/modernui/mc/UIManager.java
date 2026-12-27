@@ -1392,7 +1392,7 @@ public abstract class UIManager implements LifecycleOwner {
                 }
             }
             FontResourceManager.getInstance().close();
-            ImageStore.getInstance().clear();
+            ImageStore.getInstance().close();
         }, () -> {
             if (ModernUIMod.isVulkanBackend()) NativeVulkanIntegration.drainForShutdown();
         }, () -> {
