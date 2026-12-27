@@ -16,6 +16,10 @@ public final class FabricMixinConfigPlugin extends MixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.endsWith(".MixinPolydiumReloadOverlay") && !PolydiumCompat.shouldReplaceOverlay()) return false;
         if (mixinClassName.endsWith(".MixinPolydiumVulkanSlots") && !PolydiumCompat.shouldRepairSlots()) return false;
+        if (mixinClassName.endsWith(".MixinVulkanAcquireRetry")) {
+            String vk = version("vulkanmod");
+            if (!vk.equals("0.6.7+1.21.11") && !vk.equals("0.6.8+1.21.11")) return false;
+        }
         if (mixinClassName.endsWith(".MixinVulkanIndirectSupport") ||
                 mixinClassName.endsWith(".MixinVulkanIndirectFeatures") ||
                 mixinClassName.endsWith(".MixinVulkanIndirectDraw")) {

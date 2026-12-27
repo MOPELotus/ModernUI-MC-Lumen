@@ -71,6 +71,7 @@
     "MixinVulkanImage",
     "MixinVulkanResizeDescriptors",
     "MixinVulkanRenderer",
+    "MixinVulkanAcquireRetry",
     "MixinVulkanScreenshot",
     "MixinVulkanScreenshotRenderer",
     "MixinGpuBufferPoolAddress",

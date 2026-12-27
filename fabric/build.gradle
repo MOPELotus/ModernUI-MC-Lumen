@@ -88,6 +88,7 @@ dependencies {
     compileOnly("org.lwjgl:lwjgl-vulkan:${lwjgl_version}")
     testCompileOnly("org.lwjgl:lwjgl-vulkan:${lwjgl_version}")
     testImplementation 'org.ow2.asm:asm-tree:9.8'
+    testImplementation 'org.ow2.asm:asm-commons:9.8'
     vulkanRuntimeCheck 'maven.modrinth:vulkanmod:hWKRTXbQ'
 
     //implementation("com.vladsch.flexmark:flexmark:${flexmark_version}")
@@ -138,6 +139,15 @@ tasks.register('checkVulkanDrawBuffersLifecycle', JavaExec) {
     }
 }
 check.dependsOn checkVulkanDrawBuffersLifecycle
+
+tasks.register('checkVulkanAcquireRetry', JavaExec) {
+    group = 'verification'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'icyllis.modernui.mc.test.VulkanAcquireRetryCheck'
+    doFirst { setArgs([configurations.vulkanRuntimeCheck.singleFile.absolutePath]) }
+}
+check.dependsOn checkVulkanAcquireRetry
 
 
 shadowJar {
