@@ -4,6 +4,14 @@
 
 ## Unreleased
 
+## ModernUI Lumen 3.13.0.18
+
+- The dashboard now shows recent Lumen changes in Chinese or English, even offline. Changing the GUI scale keeps the current page and scroll position. Numeric settings show the values actually saved, and dragging a slider quickly no longer switches tabs.
+- Long tooltips keep their border at the screen edge. Fixed brief gaps in the interface when resizing the window and restored the chat blur exclusion. On Minecraft 1.21.x, moving the cursor after undoing an emoji replacement leaves the shortcode intact.
+- The music player clears stale controls after a failed load and resumes from the position you choose after a track ends. Spectrum peaks stay visible at low frame rates. On NeoForge 26.3–26.4.1, shortcuts such as Ctrl+K also register more reliably at low frame rates.
+- Fixed image and audio cleanup during resource reloads and shutdown. Restored the previous OpenGL shader after drawing the interface. Fixed terrain rendering and window resize issues with supported VulkanMod and Reforged versions. Fixed a startup hang with Reforged on Minecraft 1.21.11 under Linux.
+- Text keeps its color when Beryl shaders are off on Minecraft 1.21.9–1.21.10. On Minecraft 1.21.6–1.21.8 and 1.21.10, you can open Lumen settings from OneConfig without installing Mod Menu.
+
 ## ModernUI Lumen 3.13.0.17
 
 Fixed a rendering issue with ImmediatelyFast on OpenGL. Resizing the game window could leave an upside-down copy of the title screen over other menus. You can keep ImmediatelyFast’s framebuffer optimization enabled. Thanks to Mathamagic1010 for reporting [#4](https://github.com/MOPELotus/ModernUI-MC-Lumen/issues/4).
