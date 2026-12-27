@@ -124,7 +124,7 @@ tasks.register('checkFontVariant', JavaExec) {
 }
 check.dependsOn checkFontVariant
 
-['ClampingScrollView', 'NativeVulkanContract', 'PackMetadata', 'SoundVolumeContract', 'SpirvArrayLayout', 'NativeVulkanUpload'].each { checkName ->
+['ImageStore', 'ClampingScrollView', 'NativeVulkanContract', 'PackMetadata', 'SoundVolumeContract', 'SpirvArrayLayout', 'NativeVulkanUpload'].each { checkName ->
     def checkTask = tasks.register("check${checkName}", JavaExec) {
         group = 'verification'
         dependsOn testClasses
