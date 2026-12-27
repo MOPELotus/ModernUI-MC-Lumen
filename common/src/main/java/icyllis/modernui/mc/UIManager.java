@@ -1331,7 +1331,7 @@ public abstract class UIManager implements LifecycleOwner {
             LOGGER.debug(MARKER, "Quiting Modern UI");
             BlurHandler.INSTANCE.closeEffect();
             FontResourceManager.getInstance().close();
-            ImageStore.getInstance().clear();
+            ImageStore.getInstance().close();
             if (sInstance != null && sInstance.mVulkanLayer != null) {
                 sInstance.mVulkanLayer.close();
                 sInstance.mVulkanLayer = null;
