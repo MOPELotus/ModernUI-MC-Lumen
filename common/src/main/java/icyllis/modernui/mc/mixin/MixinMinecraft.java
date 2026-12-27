@@ -20,6 +20,7 @@ package icyllis.modernui.mc.mixin;
 
 import icyllis.modernui.mc.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Screen;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
@@ -43,6 +44,18 @@ public abstract class MixinMinecraft {
 
     @Shadow
     public abstract boolean isWindowActive();*/
+
+    // runTick(false) can start a queued reload without running its apply tasks.
+    // World entry also waits for the loading overlay, so keep those tasks moving.
+    @Inject(method = "doWorldLoad", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/Minecraft;runTick(Z)V", shift = At.Shift.AFTER),
+            require = 1, allow = 1)
+    private void modernui$advanceWorldLoadReload(CallbackInfo ci) {
+        var minecraft = (Minecraft) (Object) this;
+        while (minecraft.getOverlay() instanceof LoadingOverlay && minecraft.pollTask()) {
+            // Stop as soon as the overlay closes or the task queue is empty.
+        }
+    }
 
     /**
      * Forge breaks the event, see
