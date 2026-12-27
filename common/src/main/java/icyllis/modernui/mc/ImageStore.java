@@ -27,6 +27,7 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.function.BiFunction;
 
@@ -37,12 +38,13 @@ import java.util.function.BiFunction;
  *
  * @since 3.13.0
  */
-public class ImageStore implements BiFunction<String, String, Image> {
+public class ImageStore implements BiFunction<String, String, Image>, AutoCloseable {
 
     private static final ImageStore INSTANCE = new ImageStore();
 
     private final Object mLock = new Object();
-    private HashMap<Identifier, WeakReference<Image>> mImages = new HashMap<>();
+    private final HashMap<Identifier, WeakReference<Image>> mImages = new HashMap<>();
+    private final ArrayList<WeakReference<Image>> mRetired = new ArrayList<>();
 
     private ImageStore() {
     }
@@ -54,16 +56,31 @@ public class ImageStore implements BiFunction<String, String, Image> {
         return INSTANCE;
     }
 
+    /** Invalidate resource lookups. Open drawables can still be using the previous images. */
     @ApiStatus.Internal
     public void clear() {
         synchronized (mLock) {
-            for (var entry : mImages.values()) {
+            // Image's cleaner releases unused textures. Track surviving images weakly
+            // so they can still be closed before the graphics context is destroyed.
+            mRetired.removeIf(ref -> ref.refersTo(null));
+            mRetired.addAll(mImages.values());
+            mImages.clear();
+        }
+    }
+
+    /** Called after the UI thread has stopped using its drawables. */
+    @ApiStatus.Internal
+    @Override
+    public void close() {
+        synchronized (mLock) {
+            clear();
+            for (var entry : mRetired) {
                 var image = entry.get();
                 if (image != null) {
                     image.close();
                 }
             }
-            mImages = new HashMap<>();
+            mRetired.clear();
         }
     }
 
