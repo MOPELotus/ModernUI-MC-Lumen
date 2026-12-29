@@ -32,7 +32,9 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Unit;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import org.objectweb.asm.Opcodes;
@@ -150,7 +152,10 @@ public abstract class MixinGuiGraphics implements IModernGuiGraphics {
 
         for (int i = 0; i < components.size(); i++) {
             var component = components.get(i);
-            if (widths[i] > tooltipWidth) {
+            // Translated text and siblings may contain line breaks even when the text fits.
+            if (widths[i] > tooltipWidth || component.visit(
+                    text -> text.indexOf('\n') >= 0 ? FormattedText.STOP_ITERATION : Optional.empty(),
+                    Unit.INSTANCE).isPresent()) {
                 for (var line : font.split(component, tooltipWidth)) {
                     result.add(ClientTooltipComponent.create(line));
                 }
