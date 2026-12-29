@@ -39,8 +39,10 @@ import icyllis.modernui.mc.ModernUIMod;
 import icyllis.modernui.mc.NativeVulkanIntegration;
 import icyllis.modernui.text.TextUtils;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.TextureResources;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import net.minecraft.resources.Identifier;
@@ -77,6 +79,8 @@ import static org.lwjgl.opengl.GL33C.*;
 @RenderThread
 public class ModernFontAtlas implements TextureHandle, AutoCloseable, ExternalTextureProvider.Dumper {
 
+    @Nullable
+    private final Identifier mSheet;
     private GpuTexture texture;
     private GpuTextureView textureView;
     // Borrowed from Minecraft's global sampler cache.
@@ -101,6 +105,9 @@ public class ModernFontAtlas implements TextureHandle, AutoCloseable, ExternalTe
     @Override
     public void close() {
         if (textureView != null) {
+            if (mSheet != null) {
+                Minecraft.getInstance().getTextureManager().release(mSheet);
+            }
             textureView.close();
             textureView = null;
         }
@@ -156,6 +163,12 @@ public class ModernFontAtlas implements TextureHandle, AutoCloseable, ExternalTe
     @RenderThread
     public ModernFontAtlas(int maskFormat, int borderWidth,
                            boolean linearSampling) {
+        this(null, maskFormat, borderWidth, linearSampling);
+    }
+
+    @RenderThread
+    ModernFontAtlas(@Nullable Identifier sheet, int maskFormat, int borderWidth, boolean linearSampling) {
+        mSheet = sheet;
         mMaskFormat = maskFormat;
         mBorderWidth = borderWidth;
         // 64MB at most
@@ -384,6 +397,14 @@ public class ModernFontAtlas implements TextureHandle, AutoCloseable, ExternalTe
             }
         }
 
+        if (mSheet != null) {
+            // MaLiLib reads the vanilla TextureResources record from the texture manager.
+            // Publish each new view after swizzling. ExternalTextureProvider borrows the
+            // handles, so the atlas still owns and closes the texture and view.
+            var resources = new TextureResources(texture, textureView, sampler);
+            Minecraft.getInstance().getTextureManager().registerProvider(
+                    mSheet, new ExternalTextureProvider(resources, this));
+        }
         return true;
     }
 
