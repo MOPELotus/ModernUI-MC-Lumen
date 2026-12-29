@@ -61,6 +61,8 @@ public class StandardFontSet extends FontSet {
     private final IntFunction<BakedGlyph> mCacheGlyph = this::cacheGlyph;
 
     private float mResLevel = 2;
+    private int mOutlineFontSize;
+    private float mOutlineScale;
     private final FontPaint mStandardPaint = new FontPaint();
 
     private final GlyphSource mGlyphSource = new GlyphSource() {
@@ -100,6 +102,13 @@ public class StandardFontSet extends FontSet {
         mStandardPaint.setAntiAlias(GlyphManager.sAntiAliasing);
         mStandardPaint.setLinearMetrics(GlyphManager.sFractionalMetrics);
         mResLevel = newResLevel;
+
+        // World text consumers can magnify a glyph independently of the GUI scale.
+        // Keep advances at the layout size and scale only the rasterized outline.
+        mOutlineFontSize = GlyphManager.sAntiAliasing
+                ? TextLayoutProcessor.computeFontSize(TextLayoutEngine.adjustPixelDensityForSDF(newResLevel))
+                : fontSize;
+        mOutlineScale = (float) fontSize / (mOutlineFontSize * newResLevel);
     }
 
     @Nonnull
@@ -189,16 +198,16 @@ public class StandardFontSet extends FontSet {
                     // bake glyph ourselves
                     var glyph = GlyphManager.getInstance().lookupGlyph(
                             outlineFont,
-                            (int) mStandardPaint.getFontSize(),
+                            mOutlineFontSize,
                             glyphs.getInt(0)
                     );
                     if (glyph != null) {
                         // convert to Minecraft, see SheetGlyphInfo
                         float up = TextLayout.STANDARD_BASELINE_OFFSET +
-                                (float) glyph.y / mResLevel;
-                        float left = (float) glyph.x / mResLevel;
-                        float right = left + (float) glyph.width / mResLevel;
-                        float down = up + (float) glyph.height / mResLevel;
+                                glyph.y * mOutlineScale;
+                        float left = glyph.x * mOutlineScale;
+                        float right = left + glyph.width * mOutlineScale;
+                        float down = up + glyph.height * mOutlineScale;
                         return new BakedSheetGlyph(
                                 info,
                                 new GlyphRenderTypes(
