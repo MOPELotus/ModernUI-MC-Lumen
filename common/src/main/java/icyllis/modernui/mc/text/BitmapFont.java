@@ -22,7 +22,8 @@ import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
 import icyllis.arc3d.core.PixelUtils;
-import icyllis.arc3d.core.RawPtr;
+import icyllis.arc3d.core.RefCnt;
+import icyllis.arc3d.core.SharedPtr;
 import icyllis.arc3d.sketch.Typeface;
 import icyllis.modernui.graphics.Bitmap;
 import icyllis.modernui.graphics.BitmapFactory;
@@ -45,7 +46,9 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.io.InputStream;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 import static icyllis.modernui.mc.ModernUIMod.LOGGER;
@@ -88,8 +91,8 @@ public class BitmapFont implements Font, AutoCloseable {
     private final Int2ObjectOpenHashMap<Glyph> mGlyphs = new Int2ObjectOpenHashMap<>();
 
     // used if mSpriteWidth or mSpriteHeight > MAX_ATLAS_DIMENSION
-    @RawPtr
-    private DynamicTexture mTexture; // lazy init
+    @SharedPtr
+    private DedicatedTexture mTexture; // lazy init
     private Int2ObjectOpenHashMap<ModernBakedGlyph> mBakedGlyphs;
 
     private final int mAscent;  // positive
@@ -211,9 +214,35 @@ public class BitmapFont implements Font, AutoCloseable {
         return i + 1;
     }
 
-    // create texture from bitmap on render thread
+    // Render thread only. Providers can map the same PNG to different code points,
+    // heights or baselines. Registering it a second time closes the first view,
+    // which may already be part of a prepared text run in this frame.
+    private static final Map<ResourceLocation, DedicatedTexture> sDedicatedTextures = new HashMap<>();
+
+    private static final class DedicatedTexture extends RefCnt {
+        final ResourceLocation name;
+        final DynamicTexture texture;
+
+        DedicatedTexture(ResourceLocation name, DynamicTexture texture) {
+            this.name = name;
+            this.texture = texture;
+        }
+
+        @Override
+        protected void deallocate() {
+            sDedicatedTextures.remove(name);
+            // TextureManager owns and closes the registered DynamicTexture.
+            Minecraft.getInstance().getTextureManager().release(name);
+        }
+    }
+
     private void createTexture() {
         assert mBitmap != null;
+        var existing = sDedicatedTextures.get(mTextureName);
+        if (existing != null) {
+            mTexture = RefCnt.create(existing);
+            return;
+        }
         int textureWidth = getTextureWidth();
         int textureHeight = getTextureHeight();
         NativeImage nativeImage = new NativeImage(NativeImage.Format.RGBA,
@@ -231,8 +260,10 @@ public class BitmapFont implements Font, AutoCloseable {
             wrap.setPixels(mBitmap, 0, 0, 0, 0,
                     mBitmap.getWidth(), mBitmap.getHeight());
         }
-        mTexture = new DynamicTexture(mName::toString, nativeImage); // transfer ownership
-        Minecraft.getInstance().getTextureManager().register(mTextureName, mTexture);
+        var texture = new DynamicTexture(mName::toString, nativeImage); // transfer ownership
+        Minecraft.getInstance().getTextureManager().register(mTextureName, texture);
+        mTexture = new DedicatedTexture(mTextureName, texture);
+        sDedicatedTextures.put(mTextureName, mTexture);
         /*ImmediateContext context = Core.requireImmediateContext();
         ImageDesc desc = context.getCaps().getDefaultColorImageDesc(
                 Engine.ImageType.k2D,
@@ -279,7 +310,7 @@ public class BitmapFont implements Font, AutoCloseable {
         LOGGER.info(GlyphManager.MARKER, "BitmapFont {}: {}, ascent: {}, descent: {}, numGlyphs: {}, " +
                         "nothingToDraw: {}, fitsInAtlas: {}, dedicatedTexture: {}",
                 index, mName, getAscent(), getDescent(), mGlyphs.size(),
-                nothingToDraw(), fitsInAtlas(), mTexture);
+                nothingToDraw(), fitsInAtlas(), getCurrentTexture());
         /*if (path != null && mTexture != null && Core.isOnRenderThread()) {
             ModernFontAtlas.dumpAtlas(
                     (GLCaps) Core.requireImmediateContext().getCaps(),
@@ -395,7 +426,7 @@ public class BitmapFont implements Font, AutoCloseable {
      * Called by {@link GlyphManager} to fetch the dedicated texture info.
      */
     public DynamicTexture getCurrentTexture() {
-        return mTexture;
+        return mTexture != null ? mTexture.texture : null;
     }
 
     public ResourceLocation getCurrentTextureName() {
@@ -534,10 +565,7 @@ public class BitmapFont implements Font, AutoCloseable {
             mBitmap.close();
             mBitmap = null;
         }
-        if (mTexture != null) {
-            mTexture.close();
-            Minecraft.getInstance().getTextureManager().release(mTextureName);
-        }
+        mTexture = RefCnt.move(mTexture);
     }
 
     public static class Glyph implements GlyphInfo {
