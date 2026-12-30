@@ -814,7 +814,8 @@ public class TextLayoutEngine extends FontResourceManager
             }
             var bundle = new RawFontBundle(name);
             bundles.add(bundle);
-            for (var resource : entry.getValue()) {
+            // Give higher priority packs the first choice without reordering providers in a file.
+            for (var resource : entry.getValue().reversed()) {
                 try (var reader = resource.openAsReader()) {
                     var providers = GsonHelper.getAsJsonArray(Objects.requireNonNull(
                             gson.fromJson(reader, JsonObject.class)), "providers");
@@ -1266,7 +1267,7 @@ public class TextLayoutEngine extends FontResourceManager
     /**
      * Given a font name, returns the loaded font collection.
      * <p>
-     * Cache will not be invalidated until resource reloading.
+     * Look up the collection again after a resource reload or a font option change.
      *
      * @param fontName a font name
      * @return the font collection
