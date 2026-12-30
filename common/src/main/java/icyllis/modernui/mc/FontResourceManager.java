@@ -176,6 +176,7 @@ public class FontResourceManager implements PreparableReloadListener {
                                      @Nonnull LoadResults results) {
         final var map = new Object2IntOpenHashMap<CharSequence>();
         final var files = new ArrayList<String>();
+        final var coverage = new IntOpenHashSet(1478);
         CYCLE:
         for (var image : resources.listResources("emoji",
                 res -> res.getPath().endsWith(".png")).keySet()) {
@@ -211,6 +212,11 @@ public class FontResourceManager implements PreparableReloadListener {
                     continue CYCLE;
                 }
             }
+            // Single emoji can be newer than the generated coverage table.
+            // Regional indicator images alone do not imply support for flag pairs.
+            if (n == 1 && !Emoji.isRegionalIndicatorSymbol(cps[0])) {
+                coverage.add(cps[0]);
+            }
             var sequence = new String(cps, 0, n);
             if (!map.containsKey(sequence)) {
                 // 1-based as glyph ID, see also GlyphManager.cacheEmoji()
@@ -221,7 +227,6 @@ public class FontResourceManager implements PreparableReloadListener {
         LOGGER.info(GlyphManager.MARKER, "Scanned emoji map size: {}",
                 map.size());
         if (!files.isEmpty()) {
-            var coverage = new IntOpenHashSet(1478);
             EmojiData._populateEmojiFontCoverage_(coverage);
             results.mEmojiFont = new EmojiFont("Google Noto Color Emoji",
                     coverage,
