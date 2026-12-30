@@ -482,11 +482,13 @@ public class PreferencesFragment extends Fragment {
                 TextView value = new TextView(context);
                 onFontChanged[0] = () -> {
                     FontFamily first = ModernUIClient.getInstance().getFirstFontFamily();
-                    if (first != null) {
-                        value.setText(first.getFamilyName(value.getTextLocale()));
-                    } else {
-                        value.setText("NONE");
+                    if (first == null) {
+                        // The selected typeface can start with color emoji before the text fallbacks.
+                        first = ModernUI.getSelectedTypeface().getFamilies().stream()
+                                .filter(family -> !family.isColorEmojiFamily())
+                                .findFirst().orElse(null);
                     }
+                    value.setText(first != null ? first.getFamilyName(value.getTextLocale()) : "NONE");
                 };
                 onFontChanged[0].run();
                 value.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END);
