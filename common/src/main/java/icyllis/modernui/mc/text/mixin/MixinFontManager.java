@@ -19,10 +19,14 @@
 package icyllis.modernui.mc.text.mixin;
 
 import icyllis.modernui.mc.text.TextLayoutEngine;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.font.FontManager;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import javax.annotation.Nonnull;
 import java.util.concurrent.CompletableFuture;
@@ -30,6 +34,15 @@ import java.util.concurrent.Executor;
 
 @Mixin(FontManager.class)
 public class MixinFontManager {
+
+    @Inject(method = "updateOptions", at = @At("TAIL"))
+    private void modernui$updateFontOptions(Options options, CallbackInfo ci) {
+        // Changing Japanese glyph variants does not necessarily resize the window.
+        var engine = TextLayoutEngine.getInstance();
+        if (engine.getRawDefaultFontCollection() != null) {
+            engine.reload();
+        }
+    }
 
     /**
      * @author BloCamLimb
