@@ -29,6 +29,7 @@ import icyllis.modernui.core.Core;
 import icyllis.modernui.graphics.Bitmap;
 import icyllis.modernui.graphics.text.*;
 import icyllis.modernui.mc.*;
+import icyllis.modernui.mc.text.mixin.AccessFontFamily;
 import icyllis.modernui.mc.text.mixin.AccessFontManager;
 import icyllis.modernui.mc.text.mixin.MixinClientLanguage;
 import icyllis.modernui.text.*;
@@ -880,13 +881,7 @@ public class TextLayoutEngine extends FontResourceManager
                     LOGGER.info(MARKER, "Ignore 'shift={}' of providers[{}] in font '{}' in pack: '{}'",
                             ttf.shift(), index, name, sourcePackId);
                 }
-                if (metadata.has("skip")) {
-                    LOGGER.info(MARKER, "Ignore 'skip={}' of providers[{}] in font '{}' in pack: '{}'",
-                            ttf.skip(), index, name, sourcePackId);
-                }
-                bundle.families.add(
-                        createTTF(ttf.location(), resources)
-                );
+                bundle.families.add(createTTF(ttf, resources));
             }
             case SPACE -> {
                 var spaceFont = SpaceFont.create(name, (SpaceProvider.Definition) definition);
@@ -912,12 +907,41 @@ public class TextLayoutEngine extends FontResourceManager
     }
 
     @Nonnull
-    private static FontFamily createTTF(@Nonnull ResourceLocation file, ResourceManager resources) {
-        var location = file.withPrefix("font/");
-        try (var stream = resources.open(location)) {
-            return FontFamily.createFamily(stream, /*register*/false);
+    private static FontFamily createTTF(TrueTypeGlyphProviderDefinition ttf, ResourceManager resources) {
+        try (var stream = resources.open(ttf.location().withPrefix("font/"))) {
+            if (ttf.skip().isEmpty()) {
+                return FontFamily.createFamily(stream, false);
+            }
+            var font = java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT, stream);
+            int[] skipped = ttf.skip().codePoints().sorted().toArray();
+            return AccessFontFamily.modernui$createFamily(new FilteredFont(font, skipped), false);
         } catch (Exception e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    // Only change coverage for this provider. Core can still shape and bake ordinary outline fonts.
+    private static final class FilteredFont extends java.awt.Font {
+        private final int[] mSkipped;
+
+        FilteredFont(java.awt.Font font, int[] skipped) {
+            super(font);
+            mSkipped = skipped;
+        }
+
+        @Override
+        public boolean canDisplay(int codePoint) {
+            return Arrays.binarySearch(mSkipped, codePoint) < 0 && super.canDisplay(codePoint);
+        }
+
+        @Override
+        public boolean canDisplay(char ch) {
+            return canDisplay((int) ch);
+        }
+
+        @Override
+        public java.awt.Font deriveFont(int style) {
+            return new FilteredFont(super.deriveFont(style), mSkipped);
         }
     }
 
