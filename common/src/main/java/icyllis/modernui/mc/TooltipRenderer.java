@@ -97,7 +97,8 @@ public final class TooltipRenderer implements ScrollController.IListener {
 
     private static final long MARQUEE_DELAY_MILLIS = 1200;
 
-    private boolean mFrameGap;
+    private boolean mDrewScrollable;
+    private ItemStack mScrollingItem;
     private long mCurrTimeMillis;
     private long mCurrDeltaMillis;
 
@@ -121,21 +122,16 @@ public final class TooltipRenderer implements ScrollController.IListener {
         } else if (sAlpha > 0) {
             sAlpha = Math.max(sAlpha - deltaMillis / sAnimationDuration, 0);
         }*/
-        if (mDraw) {
-            mDraw = false;
-            if (mFrameGap) {
-                mScroller.scrollTo(0);
-                mScroller.abortAnimation();
-                mMarqueeEndMillis = timeMillis;
-                // default is auto scrolling
-                mMarqueeDir = 1;
-            }
-            mFrameGap = false;
-        } else {
-            mFrameGap = true;
+        if (!mDraw) {
             mLastSeenItem = null;
+        }
+        mDraw = false;
+        if (!mDrewScrollable) {
+            mScrollingItem = null;
+            mScroll = 0;
             mPendingArrowMove = 0;
         }
+        mDrewScrollable = false;
         mCurrTimeMillis = timeMillis;
         mCurrDeltaMillis = deltaMillis;
     }
@@ -627,8 +623,20 @@ public final class TooltipRenderer implements ScrollController.IListener {
             partialX = tooltipX - (int) tooltipX;
         }
 
-        if (maxScroll > 0) {
+        // A second tooltip in the same frame must not advance or reset the first one's scroll.
+        if (maxScroll > 0 && !mDrewScrollable) {
+            mDrewScrollable = true;
             mScroller.setMaxScroll(maxScroll);
+            // Adjacent slots can change without a blank frame. Some screens copy the stack each frame.
+            if (mScrollingItem == null || (mScrollingItem != itemStack &&
+                    !ItemStack.isSameItemSameComponents(mScrollingItem, itemStack))) {
+                mScroller.scrollTo(0);
+                mScroller.abortAnimation();
+                mPendingArrowMove = 0;
+                mMarqueeEndMillis = mCurrTimeMillis;
+                mMarqueeDir = 1;
+            }
+            mScrollingItem = itemStack;
             if (mPendingArrowMove != 0) {
                 if (mMarqueeDir != 0) {
                     mScroller.scrollTo(mScroll);
@@ -658,10 +666,8 @@ public final class TooltipRenderer implements ScrollController.IListener {
                     }
                 }
             }
-        } else {
-            mScroll = 0;
-            mPendingArrowMove = 0;
         }
+        float scroll = maxScroll > 0 ? MathUtil.clamp(mScroll, 0, maxScroll) : 0;
 
         if (sBorderColorCycle > 0) {
             updateBorderColor();
@@ -670,7 +676,7 @@ public final class TooltipRenderer implements ScrollController.IListener {
         gr.flush();
         gr.pose().pushPose();
         // because of the order of draw calls, we actually don't need z-shifting
-        gr.pose().translate(0, -mScroll, 400);
+        gr.pose().translate(0, -scroll, 400);
         final Matrix4f pose = gr.pose().last().pose();
 
         // we should disable depth test, because texts may be translucent
