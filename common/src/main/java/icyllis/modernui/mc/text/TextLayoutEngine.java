@@ -39,6 +39,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GlyphSource;
 import net.minecraft.client.gui.font.AtlasGlyphProvider;
 import net.minecraft.client.gui.font.FontManager;
+import net.minecraft.client.gui.font.FontOption;
 import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.client.gui.font.providers.*;
 import net.minecraft.network.chat.*;
@@ -306,7 +307,9 @@ public class TextLayoutEngine extends FontResourceManager
     private final ModernTextRenderer mTextRenderer;
     private final ModernStringSplitter mStringSplitter;
 
-    private Boolean mForceUnicodeFont;
+    private Set<FontOption> mFontOptions = Set.of();
+    private Map<ResourceLocation, List<Provider<FontFamily>>> mFontProviders = Map.of();
+    private List<BitmapFont> mBitmapFonts = List.of();
 
     /*
      * Remove all formatting code even though it's invalid {@link #getFormattingByCode(char)} == null
@@ -451,10 +454,10 @@ public class TextLayoutEngine extends FontResourceManager
             }*/
             mResLevel = Math.min(scale, MuiModApi.MAX_GUI_SCALE);
         }
-        var opts = Minecraft.getInstance().options;
-        //noinspection ConstantValue
-        if (opts != null) { // this can be null on Fabric, because this class loads too early
-            mForceUnicodeFont = opts.forceUnicodeFont().get();
+        var options = currentFontOptions();
+        boolean optionsChanged = !options.equals(mFontOptions);
+        if (optionsChanged) {
+            selectFontProviders(options);
         }
 
         Locale locale = ModernUI.getSelectedLocale();
@@ -508,7 +511,12 @@ public class TextLayoutEngine extends FontResourceManager
                     continue;
                 }
                 if (e.getValue() instanceof StandardFontSet standardFontSet) {
-                    standardFontSet.invalidateCache(mResLevel);
+                    var collection = optionsChanged ? mFontCollections.get(e.getKey()) : null;
+                    if (collection != null) {
+                        standardFontSet.reload(collection, mResLevel);
+                    } else {
+                        standardFontSet.invalidateCache(mResLevel);
+                    }
                 }
             }
             if (!fontSets.containsKey(UNIFORM_FONT)) {
@@ -537,12 +545,7 @@ public class TextLayoutEngine extends FontResourceManager
     @Override
     public void onWindowResize(int width, int height, int newScale, int oldScale) {
         if (Core.getRenderThread() != null) {
-            boolean reload = (newScale != oldScale);
-            if (!reload) {
-                Boolean forceUnicodeFont = Minecraft.getInstance().options.forceUnicodeFont().get();
-                reload = !Objects.equals(mForceUnicodeFont, forceUnicodeFont);
-            }
-            if (reload) {
+            if (newScale != oldScale || !currentFontOptions().equals(mFontOptions)) {
                 internalReload(newScale);
             }
         }
@@ -637,7 +640,8 @@ public class TextLayoutEngine extends FontResourceManager
     }
 
     private static final class LoadResults extends FontResourceManager.LoadResults {
-        volatile Map<ResourceLocation, FontCollection> mFontCollections;
+        final List<BitmapFont> mBitmapFonts = new ArrayList<>();
+        volatile Map<ResourceLocation, List<Provider<FontFamily>>> mFontProviders;
     }
 
     // ASYNC
@@ -673,8 +677,9 @@ public class TextLayoutEngine extends FontResourceManager
         // reload fonts
         mFontCollections.clear();
         mFontCollections.putAll(mRegisteredFonts);
-        mFontCollections.putAll(results.mFontCollections);
-        mRawDefaultFontCollection = mFontCollections.get(Minecraft.DEFAULT_FONT);
+        mBitmapFonts = results.mBitmapFonts;
+        mFontProviders = results.mFontProviders;
+        selectFontProviders(currentFontOptions());
         // vanilla compatibility
         if (mVanillaFontManager != null) {
             var access = ((AccessFontManager) mVanillaFontManager);
@@ -711,22 +716,40 @@ public class TextLayoutEngine extends FontResourceManager
         TextRenderType.clear(/*cleanup*/ true);
     }
 
+    private static Set<FontOption> currentFontOptions() {
+        var options = EnumSet.noneOf(FontOption.class);
+        var settings = Minecraft.getInstance().options;
+        if (settings != null) { // Fabric can initialize the engine before the game options.
+            if (settings.forceUnicodeFont().get()) {
+                options.add(FontOption.UNIFORM);
+            }
+            if (settings.japaneseGlyphVariants().get()) {
+                options.add(FontOption.JAPANESE_VARIANTS);
+            }
+        }
+        return options;
+    }
+
+    private void selectFontProviders(Set<FontOption> options) {
+        mFontOptions = options;
+        mFontProviders.forEach((name, providers) -> {
+            var families = new LinkedHashSet<FontFamily>();
+            for (var provider : providers) {
+                if (provider.filter.apply(options)) {
+                    families.add(provider.source);
+                }
+            }
+            mFontCollections.put(name, families.isEmpty() ? ModernUI.getSelectedTypeface()
+                    : new FontCollection(families.toArray(new FontFamily[0])));
+        });
+        mRawDefaultFontCollection = mFontCollections.get(Minecraft.DEFAULT_FONT);
+    }
+
     private void closeFonts() {
-        // close bitmaps if never baked
-        for (var fontCollection : mFontCollections.values()) {
-            for (var family : fontCollection.getFamilies()) {
-                if (family.getClosestMatch(FontPaint.NORMAL) instanceof BitmapFont bitmapFont) {
-                    bitmapFont.close();
-                }
-            }
-        }
-        if (mRawDefaultFontCollection != null) {
-            for (var family : mRawDefaultFontCollection.getFamilies()) {
-                if (family.getClosestMatch(FontPaint.NORMAL) instanceof BitmapFont bitmapFont) {
-                    bitmapFont.close();
-                }
-            }
-        }
+        // Each loaded bitmap has one owner, even if filtered out or shared by references.
+        mBitmapFonts.forEach(BitmapFont::close);
+        mBitmapFonts = List.of();
+        mFontProviders = Map.of();
     }
 
     @Override
@@ -756,6 +779,9 @@ public class TextLayoutEngine extends FontResourceManager
         return false;
     }
 
+    private record Provider<T>(T source, FontOption.Filter filter) {
+    }
+
     private static final class RawFontBundle
             implements DependencySorter.Entry<ResourceLocation> {
         final ResourceLocation name;
@@ -764,7 +790,7 @@ public class TextLayoutEngine extends FontResourceManager
          * <p>
          * Either FontFamily or ResourceLocation (reference).
          */
-        Set<Object> families = new LinkedHashSet<>();
+        final List<Provider<?>> families = new ArrayList<>();
         /**
          * References to other fonts.
          */
@@ -809,12 +835,11 @@ public class TextLayoutEngine extends FontResourceManager
                     for (int i = 0; i < providers.size(); i++) {
                         var metadata = GsonHelper.convertToJsonObject(
                                 providers.get(i), "providers[" + i + "]");
-                        var definition = GlyphProviderDefinition.Conditional.CODEC
+                        var conditional = GlyphProviderDefinition.Conditional.CODEC
                                 .parse(JsonOps.INSTANCE, metadata)
-                                .getOrThrow(JsonParseException::new)
-                                .definition();
-                        loadSingleFont(resources, name, bundle,
-                                resource.sourcePackId(), i, metadata, definition);
+                                .getOrThrow(JsonParseException::new);
+                        loadSingleFont(resources, name, bundle, results.mBitmapFonts,
+                                resource.sourcePackId(), i, metadata, conditional);
                     }
                     LOGGER.info(MARKER, "Loaded raw font '{}' in pack: '{}'",
                             name, resource.sourcePackId());
@@ -824,7 +849,7 @@ public class TextLayoutEngine extends FontResourceManager
                 }
             }
             LOGGER.info(MARKER, "Loaded raw font bundle: '{}', font set: [{}]", location,
-                    bundle.families.stream().map(object -> {
+                    bundle.families.stream().map(Provider::source).map(object -> {
                                 if (object instanceof FontFamily family) {
                                     return family.getFamilyName();
                                 }
@@ -836,50 +861,54 @@ public class TextLayoutEngine extends FontResourceManager
         for (var bundle : bundles) {
             sorter.addEntry(bundle.name, bundle);
         }
-        final var map = new HashMap<ResourceLocation, FontCollection>();
-        map.put(INTERNAL_DEFAULT, ModernUI.getSelectedTypeface());
+        final var map = new HashMap<ResourceLocation, List<Provider<FontFamily>>>();
+        map.put(INTERNAL_DEFAULT, ModernUI.getSelectedTypeface().getFamilies().stream()
+                .map(f -> new Provider<>(f, FontOption.Filter.ALWAYS_PASS)).toList());
         sorter.orderByDependencies((name, bundle) -> {
-            if (isUnicodeFont(name)) {
-                return;
-            }
-            var set = new LinkedHashSet<FontFamily>();
-            for (var object : bundle.families) {
-                if (object instanceof FontFamily family) {
-                    set.add(family);
+            var providers = new LinkedHashSet<Provider<FontFamily>>();
+            for (var entry : bundle.families) {
+                if (entry.source instanceof FontFamily family) {
+                    providers.add(new Provider<>(family, entry.filter));
                 } else {
-                    var reference = (ResourceLocation) object;
-                    FontCollection resolved = map.get(reference);
-                    if (resolved != null) {
-                        set.addAll(resolved.getFamilies());
+                    var resolved = map.get(entry.source);
+                    if (resolved == null) {
+                        LOGGER.warn(MARKER, "Failed to resolve font: {}", entry.source);
+                    } else if (entry.filter == FontOption.Filter.ALWAYS_PASS) {
+                        providers.addAll(resolved);
                     } else {
-                        LOGGER.warn(MARKER, "Failed to resolve font: {}", reference);
+                        // A reference overrides matching options only along its own path.
+                        for (var provider : resolved) {
+                            providers.add(new Provider<>(provider.source, entry.filter.merge(provider.filter)));
+                        }
                     }
                 }
             }
-            if (!set.isEmpty()) {
-                map.put(name, new FontCollection(set.toArray(new FontFamily[0])));
+            if (!providers.isEmpty()) {
+                map.put(name, List.copyOf(providers));
                 LOGGER.info(MARKER, "Loaded font: '{}', font set: [{}]", name,
-                        set.stream().map(FontFamily::getFamilyName).collect(Collectors.joining(",")));
+                        providers.stream().map(p -> p.source.getFamilyName()).collect(Collectors.joining(",")));
             } else {
                 LOGGER.warn(MARKER, "Ignore font: '{}', because it's empty", name);
             }
         });
         map.remove(INTERNAL_DEFAULT);
-        results.mFontCollections = map;
+        results.mFontProviders = map;
     }
 
     private static void loadSingleFont(@Nonnull ResourceManager resources,
                                        ResourceLocation name,
                                        RawFontBundle bundle,
+                                       List<BitmapFont> bitmaps,
                                        String sourcePackId, int index,
                                        JsonObject metadata,
-                                       @Nonnull GlyphProviderDefinition definition) {
+                                       @Nonnull GlyphProviderDefinition.Conditional conditional) {
+        var definition = conditional.definition();
+        var filter = conditional.filter();
         switch (definition.type()) {
             case BITMAP -> {
                 var bitmapFont = BitmapFont.create((BitmapProvider.Definition) definition, resources);
-                bundle.families.add(
-                        new FontFamily(bitmapFont)
-                );
+                bitmaps.add(bitmapFont);
+                bundle.families.add(new Provider<>(new FontFamily(bitmapFont), filter));
             }
             case TTF -> {
                 var ttf = (TrueTypeGlyphProviderDefinition) definition;
@@ -895,24 +924,22 @@ public class TextLayoutEngine extends FontResourceManager
                     LOGGER.info(MARKER, "Ignore 'shift={}' of providers[{}] in font '{}' in pack: '{}'",
                             ttf.shift(), index, name, sourcePackId);
                 }
-                bundle.families.add(createTTF(ttf, resources));
+                bundle.families.add(new Provider<>(createTTF(ttf, resources), filter));
             }
             case SPACE -> {
                 var spaceFont = SpaceFont.create(name, (SpaceProvider.Definition) definition);
-                bundle.families.add(
-                        new FontFamily(spaceFont)
-                );
+                bundle.families.add(new Provider<>(new FontFamily(spaceFont), filter));
             }
             case UNIHEX -> {
-                bundle.families.add(INTERNAL_DEFAULT);
+                bundle.families.add(new Provider<>(INTERNAL_DEFAULT, filter));
             }
             case REFERENCE -> {
                 ResourceLocation reference = ((ProviderReferenceDefinition) definition).id();
                 if (!isUnicodeFont(reference)) {
-                    bundle.families.add(reference);
+                    bundle.families.add(new Provider<>(reference, filter));
                     bundle.dependencies.add(reference);
                 } else if (!name.equals(Minecraft.DEFAULT_FONT)) {
-                    bundle.families.add(INTERNAL_DEFAULT);
+                    bundle.families.add(new Provider<>(INTERNAL_DEFAULT, filter));
                 }
             }
             default -> LOGGER.info(MARKER, "Unknown provider type '{}' in font '{}' in pack: '{}'",
@@ -1260,7 +1287,7 @@ public class TextLayoutEngine extends FontResourceManager
      */
     @Nonnull
     public FontCollection getFontCollection(@Nonnull ResourceLocation fontName) {
-        if (mForceUnicodeFont == Boolean.TRUE &&
+        if (mFontOptions.contains(FontOption.UNIFORM) &&
                 fontName.equals(Minecraft.DEFAULT_FONT)) {
             fontName = UNIFORM_FONT;
         }
