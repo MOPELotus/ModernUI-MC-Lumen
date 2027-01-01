@@ -2,9 +2,11 @@
 
 # Standard and MiSans editions
 
-Download both editions from the [3.13.0.18 release](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.18). CurseForge carries the standard edition only.
+Download both editions from the [3.13.0.19 release](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.19). [CurseForge](https://www.curseforge.com/minecraft/mc-mods/modernui-lumen) carries the standard edition only.
 
 Both editions share the Minecraft adaptations and fixes. Each maintained build target produces standard and MiSans artifacts for Fabric / NeoForge; exact compatibility is defined by the selected branch's metadata.
+
+Minecraft 26.4 and 26.4.1 share the file marked `26.4.1`. Check the [installation table](../README.md#installation) for your game version and loader before choosing a font edition.
 
 | Edition | JAR suffix | In-game name |
 | --- | --- | --- |
