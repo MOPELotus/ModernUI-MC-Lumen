@@ -4,6 +4,14 @@
 
 ## Unreleased
 
+## ModernUI Lumen 3.13.0.19
+
+- Fixed font priority after switching resource packs. Font references now preserve provider filters, and TrueType fonts respect character exclusions set by resource packs.
+- Font settings show the active fallback when the preferred font is unavailable. Coverage includes loaded single-character emoji, and text that inherits its font follows the current typeface.
+- Long tooltips start scrolling from the top when you hover over a different item. Short Fabric tooltips now keep explicit line breaks.
+- Fixed a rare crash when the glyph atlas grows on Minecraft 1.21.6–1.21.8. Scroll events now distinguish Control from Super (Command on macOS) on 1.21.6–1.21.10.
+- Improved the sharpness of in-world text enlarged by MiniHUD and other mods on Minecraft 1.21.11 and 26.2–26.4.1. MaLiLib now receives the current font atlas on 26.4–26.4.1.
+
 ## ModernUI Lumen 3.13.0.18
 
 - The dashboard now shows recent Lumen changes in Chinese or English, even offline. Changing the GUI scale keeps the current page and scroll position. Numeric settings show the values actually saved, and dragging a slider quickly no longer switches tabs.
