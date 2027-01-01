@@ -2,9 +2,11 @@
 
 # 普通版与 MiSans 版
 
-两种字体版均可从 [3.13.0.18 发布页](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.18) 下载。CurseForge 只提供普通版。
+两种字体版均可从 [3.13.0.19 发布页](https://github.com/MOPELotus/ModernUI-MC-Lumen/releases/tag/v3.13.0.19) 下载。[CurseForge](https://www.curseforge.com/minecraft/mc-mods/modernui-lumen) 只提供普通版。
 
 两版提供相同的 Minecraft 适配与修复；每个已维护的构建目标分别生成 Fabric / NeoForge 普通版和 MiSans 版。准确兼容范围以所选分支元数据为准。
+
+Minecraft 26.4 和 26.4.1 共用标有 `26.4.1` 的包。请先按[安装说明](../README.zh-CN.md#安装)确认游戏版本和加载器，再选择字体版本。
 
 | 字体版本 | JAR 后缀 | 游戏内名称 |
 | --- | --- | --- |
