@@ -621,7 +621,9 @@ public abstract class UIManager implements LifecycleOwner {
             float y = (float) (mouseHandler.ypos() *
                     window.getHeight() / window.getScreenHeight());
             int mods = 0;
-            if (minecraft.hasControlDown()) {
+            // In 1.21.9 and 1.21.10 hasControlDown() checks Command on macOS.
+            if (InputConstants.isKeyDown(window, InputConstants.KEY_LCONTROL) ||
+                    InputConstants.isKeyDown(window, InputConstants.KEY_RCONTROL)) {
                 mods |= KeyEvent.META_CONTROL_ON;
             }
             if (InputConstants.isKeyDown(window, InputConstants.KEY_LSUPER) ||
