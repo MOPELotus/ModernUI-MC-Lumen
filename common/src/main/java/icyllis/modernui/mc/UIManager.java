@@ -606,11 +606,16 @@ public abstract class UIManager implements LifecycleOwner {
             float y = (float) (mouseHandler.ypos() *
                     window.getHeight() / window.getScreenHeight());
             int mods = 0;
-            if (Screen.hasControlDown()) {
-                mods |= KeyEvent.META_CTRL_ON;
+            if (InputConstants.isKeyDown(window.getWindow(), GLFW_KEY_LEFT_CONTROL) ||
+                    InputConstants.isKeyDown(window.getWindow(), GLFW_KEY_RIGHT_CONTROL)) {
+                mods |= KeyEvent.META_CONTROL_ON;
             }
             if (Screen.hasShiftDown()) {
                 mods |= KeyEvent.META_SHIFT_ON;
+            }
+            if (InputConstants.isKeyDown(window.getWindow(), GLFW_KEY_LEFT_SUPER) ||
+                    InputConstants.isKeyDown(window.getWindow(), GLFW_KEY_RIGHT_SUPER)) {
+                mods |= KeyEvent.META_SUPER_ON;
             }
             MotionEvent event = MotionEvent.obtain(now, MotionEvent.ACTION_SCROLL,
                     x, y, mods);
