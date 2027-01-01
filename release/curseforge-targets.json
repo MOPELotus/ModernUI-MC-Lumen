@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "version": "3.13.0.18",
-  "changelog": "release/changelogs/3.13.0.18.md",
+  "version": "3.13.0.19",
+  "changelog": "release/changelogs/3.13.0.19.md",
   "release_type": "release",
   "upstream_project": 352491,
   "targets": [
     {
       "branch": "1.21.1",
-      "ref": "0ea4e7eecc4612d6dbb59499eb22f75d07638cfb",
+      "ref": "9085a15679c27475cfb9439ec7e18785b958679e",
       "minecraft": "1.21.1",
       "game_versions": [
         "1.21",
@@ -33,7 +33,7 @@
     },
     {
       "branch": "1.21.8",
-      "ref": "e0fd0e5c9e76fff6ab61f2d72699eac04967979b",
+      "ref": "9a22666de0ea78f8fe835f678a02899d89f44959",
       "minecraft": "1.21.8",
       "game_versions": [
         "1.21.6",
@@ -60,7 +60,7 @@
     },
     {
       "branch": "1.21.9",
-      "ref": "8f1c51a5aea5a20e81ba235865864485361738b4",
+      "ref": "09ba73dab98274c34723b0d1a0ff8c1ee4da1c10",
       "minecraft": "1.21.9",
       "game_versions": [
         "1.21.9"
@@ -85,7 +85,7 @@
     },
     {
       "branch": "1.21.10",
-      "ref": "fa3466a980f73f26aa3843b259f77473ef0adb05",
+      "ref": "036e248e490dedc4c0b38aac7ebfcdd233c2a9a4",
       "minecraft": "1.21.10",
       "game_versions": [
         "1.21.10"
@@ -110,7 +110,7 @@
     },
     {
       "branch": "1.21.11",
-      "ref": "2a398ae7002bd65b40791197d4f21d87983d269e",
+      "ref": "10cc92fc9ba72f85696c224b30a65da885181ad7",
       "minecraft": "1.21.11",
       "game_versions": [
         "1.21.11"
@@ -135,7 +135,7 @@
     },
     {
       "branch": "26.1",
-      "ref": "072e6ce2d8a21db6715be18cbcf3d89cb1f0cd20",
+      "ref": "c68dbf192d1c0665cff55909bb4a71c44441c027",
       "minecraft": "26.1.2",
       "game_versions": [
         "26.1",
@@ -162,7 +162,7 @@
     },
     {
       "branch": "26.2",
-      "ref": "44c063512f33ab4b52fead83a4b39776b3982137",
+      "ref": "53bdeac5883e4c664b18068324ac6b44b0968208",
       "minecraft": "26.2",
       "game_versions": [
         "26.2"
@@ -187,7 +187,7 @@
     },
     {
       "branch": "26.3",
-      "ref": "61c859c9398d3a400097cede40745786a89c5ca6",
+      "ref": "96ffeddb8b0160652af7c1c1c403e903e428ac58",
       "minecraft": "26.3",
       "game_versions": [
         "26.3"
@@ -217,7 +217,7 @@
         "26.4.1"
       ],
       "java": 25,
-      "ref": "921d0f5aaea0cf1cbd5321df4da9d3ffa079cfb8",
+      "ref": "af17cd13d0e729fdd20a17c4e6040dca6dd34e9b",
       "minecraft": "26.4.1",
       "metadata": {
         "fabric": {
